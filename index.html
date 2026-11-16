@@ -192,11 +192,66 @@ nav.main a[aria-current=true]{color:var(--gold);background:rgba(212,165,71,.12)}
 .trust-strip strong::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
 .trust-strip span{display:block;color:var(--muted);font-size:13px;line-height:1.45}
 
+/* ---- vitrine em destaque (efeito 3D com camadas, sem bibliotecas) ---- */
+.showcase{position:relative;padding:96px 0 80px;color:var(--on-dark);overflow:hidden;isolation:isolate;--focus:var(--gold);
+  background:radial-gradient(ellipse 55% 65% at 68% 52%,var(--primary-glow) 0%,var(--primary) 34%,#240B14 70%,#14070C 100%)}
+.showcase::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:80px 80px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 65% 50%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 65% 50%,#000 25%,transparent 75%)}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+.sc-head .eyebrow{color:var(--gold)}
+.sc-head h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;color:var(--surface);margin-bottom:10px}
+.sc-head p{color:var(--on-primary-muted);font-size:15.5px;max-width:520px}
+.sc-nav{display:flex;align-items:center;gap:10px}
+.sc-count{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--on-primary-muted);min-width:60px;text-align:center}
+.sc-count b{color:var(--gold);font-weight:600}
+.sc-arrow{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--gold);background:rgba(20,7,12,.4);border:1px solid rgba(212,165,71,.42);transition:background .18s,color .18s,transform .18s}
+.sc-arrow:hover{background:var(--gold);color:var(--dark);transform:translateY(-1px)}
+.sc-arrow svg{width:18px;height:18px}
+.sc-stage{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:24px;min-height:500px;touch-action:pan-y}
+.sc-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;font-family:var(--display);font-weight:800;font-size:min(13vw,180px);line-height:.8;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;pointer-events:none;user-select:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.03) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity .3s}
+.sc-card{position:relative;z-index:2;max-width:430px;padding:28px;border-radius:var(--r-lg);background:rgba(20,7,12,.52);border:1px solid rgba(212,165,71,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -32px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);transition:opacity .25s,transform .25s}
+.sc-card .pill{margin-bottom:16px}
+.sc-card h3{font-size:clamp(26px,2.8vw,34px);font-weight:700;color:var(--surface);margin-bottom:6px}
+.sc-specs{font-family:var(--mono);font-size:13px;color:var(--on-primary-muted);margin-bottom:22px}
+.sc-price{padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-family:var(--display);font-weight:700;font-size:clamp(30px,3.2vw,40px);letter-spacing:-.03em;color:var(--gold);line-height:1}
+.sc-pay{font-size:13px;color:var(--on-primary-muted);margin:10px 0 22px}
+.sc-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sc-visual{position:relative;z-index:1;height:500px;display:grid;place-items:center;perspective:1100px;cursor:zoom-in}
+.sc-shadow{position:absolute;left:50%;bottom:30px;width:min(300px,60%);height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);animation:scShadow 6s ease-in-out infinite}
+.sc-tilt{position:relative;width:min(210px,44vw);transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.7,.2,1),width .3s}
+.sc-tilt[data-kind=laptop]{width:min(430px,78vw)}
+.sc-tilt[data-kind=buds],.sc-tilt[data-kind=charger]{width:min(280px,58vw)}
+.sc-tilt[data-kind=photo]{width:min(480px,84vw)}
+.sc-tilt[data-kind=photo] .sc-chip{right:-2%;top:-10%}
+.sc-float img{filter:drop-shadow(0 22px 22px rgba(0,0,0,.45))}
+.sc-stage.tracking .sc-tilt{transition:transform .12s linear,width .3s}
+.sc-glow{position:absolute;left:50%;top:50%;width:min(460px,88%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(212,165,71,.45),rgba(212,165,71,.12) 52%,transparent 76%);pointer-events:none;animation:scGlow 6s ease-in-out infinite}
+.sc-device{position:relative;transform:translateZ(30px);transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+/* sem filter/drop-shadow aqui: recalcular o blur a cada quadro derrubava a fluidez. A sombra vem do .sc-shadow. */
+.sc-float{animation:scFloat 6s ease-in-out infinite;will-change:transform}
+.sc-float svg,.sc-float img{width:100%;height:auto;display:block}
+.sc-chip{position:absolute;right:-38%;top:16%;transform:translateZ(80px);display:grid;gap:2px;padding:10px 14px;border-radius:14px;background:rgba(28,10,17,.9);border:1px solid rgba(212,165,71,.35);box-shadow:0 18px 30px -16px rgba(0,0,0,.7);white-space:nowrap;transition:opacity .25s}
+.sc-chip small{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-primary-muted)}
+.sc-chip b{font-family:var(--display);font-size:15px;color:var(--surface)}
+.sc-tilt[data-kind=laptop] .sc-chip{right:-4%;top:-8%}
+.sc-stage.swap .sc-device{opacity:0;transform:translateZ(30px) translateX(-40px) rotateY(-28deg)}
+.sc-stage.swap .sc-card{opacity:0;transform:translateY(8px)}
+.sc-stage.swap .sc-chip,.sc-stage.swap .sc-word{opacity:0}
+.sc-thumbs{display:flex;gap:10px;margin-top:20px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.sc-thumbs::-webkit-scrollbar{display:none}
+.sc-thumb{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(20,7,12,.35);color:var(--on-primary-muted);font-size:13px;font-weight:500;transition:border-color .18s,color .18s,background .18s}
+.sc-thumb:hover{border-color:rgba(212,165,71,.5);color:var(--surface)}
+.sc-thumb[aria-pressed=true]{border-color:var(--gold);color:var(--surface);background:rgba(212,165,71,.14)}
+.sc-thumb i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07)}
+.sc-thumb i svg{height:24px;width:auto;max-width:28px}
+.sc-thumb i img{max-width:30px;max-height:24px;object-fit:contain}
+@keyframes scFloat{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-14px) rotate(1.2deg)}}
+@keyframes scShadow{0%,100%{transform:translateX(-50%) scale(1);opacity:.9}50%{transform:translateX(-50%) scale(.82);opacity:.6}}
+@keyframes scGlow{0%,100%{opacity:.8}50%{opacity:1}}
+
 /* ---- catalogo ---- */
-.rail{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity;scrollbar-color:var(--line-strong) transparent}
-.rail .card{min-width:252px;flex:0 0 252px;scroll-snap-align:start}
-.rail::-webkit-scrollbar{height:6px}.rail::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
-.rail::after{content:'Arraste para ver mais';flex:0 0 auto;align-self:center;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.04em;white-space:nowrap;padding:0 8px}
 .tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:28px}
 .search{flex:1;min-width:220px;max-width:440px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F5A55' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") no-repeat 14px center/20px;border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px 14px 44px;font-size:14px;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s}
 .search::placeholder{color:var(--muted)}
@@ -213,16 +268,103 @@ nav.main a[aria-current=true]{color:var(--gold);background:rgba(212,165,71,.12)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s,border-color .2s}
 .card:hover{transform:translateY(-4px);border-color:var(--primary-line);box-shadow:var(--shadow-md)}
-.thumb{height:150px;border-radius:var(--r-sm);background:linear-gradient(145deg,var(--surface-warm),var(--surface-warm-2));display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:16px;overflow:hidden}
-.thumb::before{content:'';position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(212,165,71,.22),transparent 70%)}
-.thumb svg{position:relative;width:60px;height:60px;color:var(--primary);opacity:.85;transition:transform .25s}
-.card:hover .thumb svg{transform:scale(1.08)}
-.tag{position:absolute;top:10px;left:10px;z-index:1;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;padding:3px 8px;border-radius:6px;text-transform:uppercase}
+.thumb{height:184px;border-radius:var(--r-sm);background:radial-gradient(ellipse 70% 80% at 50% 70%,var(--primary-mid) 0%,var(--primary-deep) 62%,#1E0A11 100%);display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:16px;overflow:hidden;perspective:600px}
+.thumb::before{content:'';position:absolute;left:50%;top:52%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(212,165,71,.42),transparent);transition:transform .4s}
+.thumb::after{content:'';position:absolute;left:50%;bottom:14px;width:46%;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.thumb-dev{position:relative;z-index:1;height:76%;width:80%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 16px 14px rgba(0,0,0,.5));transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.thumb-dev svg{height:100%;width:auto;max-width:100%}
+.thumb-dev[data-kind=laptop] svg{width:100%;height:auto}
+.thumb-dev img{max-width:100%;max-height:100%;object-fit:contain}
+.thumb-dev[data-kind=photo]{width:90%;height:80%;filter:drop-shadow(0 12px 12px rgba(0,0,0,.45))}
+.card:hover .thumb-dev{transform:translateY(-8px) rotateY(-14deg) rotateZ(-3deg) scale(1.05)}
+.card:hover .thumb::before{transform:translate(-50%,-50%) scale(1.18)}
+.tag{position:absolute;top:10px;left:10px;z-index:2;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;padding:3px 8px;border-radius:6px;text-transform:uppercase}
 .tag.novo{background:var(--gold);color:var(--dark)}
 .tag.seminovo{background:var(--surface);color:var(--primary);border:1px solid var(--primary)}
 .card h3{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
 .specs{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:12px}
-.price{font-family:var(--mono);font-weight:600;font-size:22px;letter-spacing:-.02em;color:var(--text);margin-top:auto;margin-bottom:12px}
+.price{font-family:var(--mono);font-weight:600;font-size:22px;letter-spacing:-.02em;color:var(--text);margin-top:auto;margin-bottom:2px}
+.pay{font-size:12px;color:var(--muted);margin-bottom:12px}
+.price.consulta{font-family:var(--display);font-size:18px;color:var(--primary)}
+.tag.consulta{background:var(--dark);color:var(--gold)}
+/* card clicavel */
+button.thumb{width:100%;cursor:zoom-in;padding:0}
+.thumb-hint{position:absolute;right:10px;bottom:10px;z-index:2;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:rgba(20,7,12,.78);border:1px solid rgba(212,165,71,.4);border-radius:999px;padding:4px 10px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.card:hover .thumb-hint,button.thumb:focus-visible .thumb-hint{opacity:1;transform:none}
+@media (hover:none){.thumb-hint{opacity:1;transform:none}}
+button.thumb:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.card-title{text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer}
+.card-title:hover{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+/* abas do catalogo */
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.cat-tab{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-family:var(--display);font-weight:600;font-size:15px;color:var(--text);box-shadow:var(--shadow-sm);transition:border-color .15s,background .15s,color .15s}
+.cat-tab span{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);background:var(--background);border-radius:999px;padding:2px 8px}
+.cat-tab:hover{border-color:var(--primary)}
+.cat-tab[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--surface)}
+.cat-tab[aria-pressed=true] span{background:rgba(255,255,255,.16);color:var(--surface)}
+.filters[hidden]{display:none}
+.shell.no-side{grid-template-columns:1fr}
+.shell.no-side .grid{grid-template-columns:repeat(4,1fr)}
+/* acessorios: foto do fornecedor tem fundo/embalagem, entao o palco fica claro */
+.thumb.light{background:#fff;border:1px solid var(--line)}
+.thumb.light::before,.thumb.light::after{display:none}
+.thumb-dev[data-kind=pic]{width:94%;height:92%;filter:none}
+.thumb-dev[data-kind=pic] img{width:100%;height:100%;object-fit:contain}
+.card:hover .thumb-dev[data-kind=pic]{transform:scale(1.05)}
+.thumb-dev[data-kind=soon]{width:70%;height:80%;filter:none}
+.thumb-dev[data-kind=soon] svg{width:100%;height:100%}
+.card:hover .thumb-dev[data-kind=soon]{transform:none}
+
+/* ---- janela de detalhes do produto ---- */
+.pd{--focus:var(--gold);margin:auto;padding:0;border:0;background:transparent;width:min(980px,calc(100% - 32px));max-height:calc(100dvh - 32px);color:var(--on-dark);overflow:visible}
+.pd::backdrop{background:rgba(10,4,7,.78)}
+.pd[open]{animation:pdIn .28s cubic-bezier(.2,.7,.2,1)}
+.pd-box{position:relative;display:grid;grid-template-columns:1.05fr .95fr;max-height:calc(100dvh - 32px);overflow:auto;border-radius:var(--r-lg);border:1px solid rgba(212,165,71,.28);box-shadow:0 40px 90px -30px rgba(0,0,0,.8);
+  background:radial-gradient(ellipse 70% 80% at 25% 55%,var(--primary-glow) 0%,var(--primary) 38%,#240B14 75%,#14070C 100%)}
+.pd-close{position:absolute;top:14px;right:14px;z-index:3;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--surface);background:rgba(20,7,12,.6);border:1px solid rgba(255,255,255,.18);transition:background .18s,color .18s}
+.pd-close:hover{background:var(--gold);color:var(--dark)}
+.pd-close svg{width:18px;height:18px}
+.pd-media{position:relative;display:grid;place-items:center;min-height:420px;padding:48px 32px}
+.pd-glow{position:absolute;left:50%;top:50%;width:min(420px,90%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(212,165,71,.42),rgba(212,165,71,.1) 55%,transparent 76%);pointer-events:none}
+.pd-img{position:relative;width:100%;display:flex;justify-content:center;filter:drop-shadow(0 26px 26px rgba(0,0,0,.5))}
+.pd-img img{width:100%;max-width:440px;max-height:420px;object-fit:contain}
+.pd-img svg{height:340px;width:auto;max-width:100%}
+.pd-img[data-kind=laptop] svg,.pd-img[data-kind=buds] svg,.pd-img[data-kind=charger] svg{width:min(380px,100%);height:auto}
+.pd-body{padding:48px 36px 36px 8px;display:flex;flex-direction:column}
+.pd-body .pill{align-self:flex-start;margin-bottom:16px}
+.pd-body h3{font-size:clamp(26px,3vw,36px);font-weight:700;color:var(--surface);margin-bottom:6px;padding-right:44px}
+.pd-specs{font-family:var(--mono);font-size:13px;color:var(--on-primary-muted);margin-bottom:24px}
+.pd-sub{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.pd-spec{display:grid;margin-bottom:22px;border-top:1px solid rgba(255,255,255,.1)}
+.pd-spec>div{display:grid;grid-template-columns:132px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.pd-spec dt{font-size:12.5px;color:var(--on-primary-muted)}
+.pd-spec dd{font-size:14px;color:var(--surface);line-height:1.45}
+.pd-spec .muted dd{color:var(--on-primary-muted)}
+.pd-img[data-kind=pic]{background:#fff;border-radius:18px;padding:16px;max-width:420px;filter:drop-shadow(0 20px 26px rgba(0,0,0,.4))}
+.pd-img[data-kind=pic] img{max-height:380px}
+.pd-img[data-kind=soon] svg{width:min(280px,80%);height:auto}
+.pd-price{display:grid;gap:4px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);margin-bottom:20px}
+.pd-price b{font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--gold);line-height:1.1}
+.pd-price span{font-size:13px;color:var(--on-primary-muted)}
+.pd-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.pd-note{font-size:12px;color:var(--on-primary-muted);margin-top:auto}
+@keyframes pdIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+  .pd{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+  .pd-box{grid-template-columns:1fr;max-height:calc(100dvh - 20px);border-radius:20px}
+  .pd-media{min-height:0;padding:56px 20px 8px}
+  .pd-img img{max-height:260px}
+  .pd-img svg{height:240px}
+  .pd-body{padding:16px 20px 24px}
+  .pd-spec>div{grid-template-columns:108px 1fr}
+  .pd-img[data-kind=pic] img{max-height:240px}
+  .pd-actions .btn{flex:1 1 auto}
+}
+@media (max-width:1100px){.shell.no-side .grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:980px){.shell.no-side .grid{grid-template-columns:repeat(2,1fr)}.cat-tab{padding:10px 14px;font-size:14px}}
+@media (max-width:560px){.shell.no-side .grid{grid-template-columns:1fr}}
+.more-wrap{display:flex;justify-content:center;margin-top:24px}
+.more-wrap .btn[hidden]{display:none}
 .card .btn{width:100%;font-size:13px;padding:11px;margin-top:4px}
 .empty{display:none;grid-column:1/-1;text-align:center;padding:48px 16px;border:1px dashed var(--line-strong);border-radius:var(--r);background:var(--surface)}
 .empty img{width:96px;margin:0 auto 16px}
@@ -239,6 +381,17 @@ nav.main a[aria-current=true]{color:var(--gold);background:rgba(212,165,71,.12)}
 .trust{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
 .trust div{font-size:13px;color:var(--muted);background:var(--primary-soft);border:1px solid var(--primary-line);border-radius:var(--r-sm);padding:10px 14px}
 .trust b{display:block;font-family:var(--mono);font-size:13.5px;color:var(--primary);font-weight:600}
+/* celular em camadas (abre e fecha) acima do "Como funciona", sem sobrepor o quadro */
+.care-side{position:relative}
+/* o palco tem a proporcao da area total ocupada pelas pecas abertas e fechadas (1610 x 1381 no canvas original de 1254) */
+.care-visual{position:relative;width:min(440px,100%);aspect-ratio:1610/1381;margin:0 auto 20px}
+.care-parts,.care-layers{position:absolute;inset:0}
+.care-layers{opacity:0;will-change:opacity}
+.care-part,.care-closed{position:absolute;left:16.02%;top:7.31%;width:77.89%;height:auto;pointer-events:none;user-select:none;will-change:transform}
+/* alinhada ao vidro da camada "tela" na posicao fechada (calculado por sobreposicao das mascaras) */
+.care-closed{transform-origin:0 0;transform:translate(-0.797%,-0.877%) scale(.99535);will-change:opacity}
+.care-glow{position:absolute;left:55%;top:54%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(212,165,71,.22),rgba(110,42,64,.08) 55%,transparent 75%);pointer-events:none}
+.care-shadow{position:absolute;left:56%;bottom:6%;width:58%;height:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(40,12,22,.22),transparent);pointer-events:none}
 .care-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px;box-shadow:var(--shadow-md)}
 .care-card>h3{font-size:18px;margin-bottom:22px}
 .steps{list-style:none;counter-reset:s;display:grid;gap:0}
@@ -250,12 +403,92 @@ nav.main a[aria-current=true]{color:var(--gold);background:rgba(212,165,71,.12)}
 .steps b{display:block;font-family:var(--display);font-size:16px;margin-bottom:3px}
 .steps span{color:var(--muted);font-size:14px}
 
+/* ---- Duke Care (layout em 2 colunas + faixa "Como funciona") ---- */
+.care{--care-muted:#4E4944}
+.care-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head vis" "svc vis" "cta vis";column-gap:56px;row-gap:26px;align-items:start}
+.care-head{grid-area:head}
+.care-head .h2{margin-bottom:14px}
+.care-lead{font-size:17px;line-height:1.55;color:var(--care-muted);max-width:470px}
+.care .care-visual{grid-area:vis;align-self:center;width:min(540px,100%);margin:0 auto}
+.care-services{grid-area:svc;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.care-services li:last-child:nth-child(odd){grid-column:1/-1}
+.care-svc{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font-size:14.5px;font-weight:600;color:var(--text);transition:border-color .15s,background .15s}
+.care-svc i{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.care-svc i svg{width:19px;height:19px}
+.care-svc b{margin-left:auto;font-weight:400;color:var(--gold-text);transition:transform .15s}
+.care-svc:hover{border-color:var(--primary-line);background:var(--surface-warm)}
+.care-svc:hover b{transform:translate(2px,-2px)}
+.care-cta{grid-area:cta}
+.btn-care{gap:10px;min-height:54px;padding:15px 26px;font-size:16px;background:var(--primary);color:var(--surface);box-shadow:0 10px 22px -14px rgba(80,27,44,.75)}
+.btn-care:hover{background:var(--primary-hover)}
+.btn-care svg{width:20px;height:20px;flex:none}
+.care-hint{margin-top:10px;font-size:14px;color:var(--care-muted)}
+.care-trust{display:flex;flex-wrap:wrap;row-gap:4px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;font-weight:500;color:var(--text)}
+.care-trust span+span::before{content:'·';margin:0 10px;color:var(--gold-text);font-weight:700}
+.care-steps{margin-top:56px;padding:30px 32px 32px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line)}
+.care-steps h3{font-size:18px;margin-bottom:24px}
+.care-steps-list{list-style:none;counter-reset:cs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.care-step{counter-increment:cs;position:relative;display:flex;flex-direction:column;gap:6px;padding-top:56px}
+.care-step::before{content:counter(cs,decimal-leading-zero);position:absolute;top:0;left:0;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--surface);font-family:var(--mono);font-size:13px;font-weight:600}
+.care-step:not(:last-child)::after{content:'';position:absolute;top:20px;left:52px;right:-16px;height:1px;background:linear-gradient(90deg,var(--gold),var(--line))}
+.care-step b{font-family:var(--display);font-size:16px;line-height:1.3}
+.care-step span{font-size:14px;line-height:1.5;color:var(--care-muted)}
+@media (max-width:980px){
+  .care-top{grid-template-columns:1fr;grid-template-areas:"head" "vis" "svc" "cta";row-gap:24px}
+  .care .care-visual{width:min(440px,100%)}
+  .care-steps{margin-top:40px}
+  .care-steps-list{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  .care-step:nth-child(2)::after{display:none}
+}
+@media (max-width:640px){
+  .care-services{grid-template-columns:1fr}
+  .care-services li:last-child:nth-child(odd){grid-column:auto}
+  .btn-care{width:100%}
+  .care-trust{flex-direction:column;row-gap:6px}
+  .care-trust span::before,.care-trust span+span::before{content:'';display:inline-block;width:5px;height:5px;margin:0 9px 2px 0;border-radius:50%;background:var(--gold);vertical-align:middle}
+  .care-steps{padding:24px 20px}
+  .care-steps-list{grid-template-columns:1fr;gap:22px}
+  .care-step{padding:0 0 0 56px;min-height:40px}
+  .care-step:nth-child(2)::after,.care-step:not(:last-child)::after{display:block;top:46px;bottom:-18px;left:19.5px;right:auto;width:1px;height:auto;background:linear-gradient(var(--gold),var(--line))}
+}
+
 /* ---- Duke Solutions ---- */
 .solutions{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .sol-head{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:end;margin-bottom:56px}
 .sol-head h2{font-size:clamp(30px,4.2vw,48px);font-weight:800;line-height:1.06;letter-spacing:-.03em}
 .sol-head .desc{color:var(--muted);font-size:16.5px;margin-bottom:24px}
 .sol-head .cta-row{margin-bottom:0}
+/* destaque "sistemas sob medida": monitor recortado (PNG/WebP transparente) sobre grafite uniforme */
+.sol-feature{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;margin-bottom:56px;border-radius:var(--r-lg);overflow:hidden;color:var(--on-dark);--focus:var(--gold);
+  background:radial-gradient(ellipse 40% 60% at 0% 100%,rgba(80,27,44,.42),transparent 72%),#1E1F22}
+.solf-copy{position:relative;z-index:1;padding:44px 12px 44px 44px}
+.solf-copy .eyebrow{color:var(--gold)}
+.solf-copy h3{font-size:clamp(24px,2.5vw,32px);font-weight:700;line-height:1.15;color:#fff;margin-bottom:14px}
+.solf-desc{font-size:15.5px;line-height:1.6;color:#E2DDD7;margin-bottom:24px}
+.solf-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:28px}
+.solf-list li{display:flex;align-items:center;gap:11px;font-size:14.5px;font-weight:500;line-height:1.35;color:#fff}
+.solf-list i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(212,165,71,.16);color:var(--gold)}
+.solf-list i svg{width:18px;height:18px}
+.solf-btn{min-height:52px;padding:14px 24px;font-size:15px;white-space:normal;text-align:center}
+.solf-shot{position:relative;margin:0;padding:44px 44px 30px 20px;display:flex;flex-direction:column;align-items:center}
+.solf-shot img{position:relative;z-index:1;display:block;width:100%;max-width:540px;height:auto}
+/* sombra de contato discreta sob a base */
+.solf-shot::after{content:'';position:absolute;left:50%;bottom:52px;width:46%;max-width:250px;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);pointer-events:none}
+.solf-shot figcaption{margin-top:18px;font-size:11.5px;color:rgba(255,255,255,.55);letter-spacing:.02em}
+@media (max-width:980px){
+  .sol-feature{grid-template-columns:1fr;background:radial-gradient(ellipse 70% 40% at 0% 0%,rgba(80,27,44,.4),transparent 70%),#1E1F22}
+  .solf-copy{padding:32px 26px 4px}
+  .solf-shot{padding:28px 26px 26px}
+  .solf-shot img{max-width:480px}
+  .solf-shot::after{bottom:48px}
+}
+@media (max-width:560px){
+  .solf-copy{padding:26px 20px 0}
+  .solf-list{grid-template-columns:1fr}
+  .solf-btn{width:100%}
+  .solf-shot{padding:24px 18px 22px}
+  .solf-shot::after{bottom:42px}
+}
 /* sistema de gestao em destaque */
 .gestao{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center;background:var(--dark);color:var(--on-dark);border-radius:var(--r-lg);padding:48px;position:relative;overflow:hidden;margin-bottom:56px}
 .gestao::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 100% 0%,rgba(212,165,71,.14),transparent 70%),radial-gradient(ellipse 40% 50% at 0% 100%,rgba(80,27,44,.55),transparent 70%);pointer-events:none}
@@ -339,25 +572,51 @@ nav.main a[aria-current=true]{color:var(--gold);background:rgba(212,165,71,.12)}
 .bubble::after{content:'';position:absolute;bottom:-5px;right:18px;width:10px;height:10px;background:var(--surface);transform:rotate(45deg)}
 
 /* ---- contato ---- */
-.contact .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:start}
-.contact-side{position:sticky;top:100px}
-.contact .section-head h2{max-width:500px}
-.alt{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;margin-bottom:12px;font-size:13px;color:var(--muted);box-shadow:var(--shadow-sm);transition:border-color .2s,transform .2s}
-.alt:hover{border-color:var(--primary-line);transform:translateX(3px)}
-.alt i{flex:none;width:40px;height:40px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
-.alt i svg{width:20px;height:20px}
-.alt b{display:block;font-size:15px;color:var(--text);font-weight:600}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:var(--r-lg);padding:32px;box-shadow:var(--shadow-md)}
-.field{display:grid;gap:6px}
-.field.full{grid-column:1/-1}
-.field label{font-size:13px;font-weight:600}
-.field input,.field select,.field textarea{background:var(--background);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 14px;font-size:14px;width:100%;transition:border-color .15s,box-shadow .15s,background .15s}
-.field textarea{min-height:120px;resize:vertical}
-.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:0;background:var(--surface);border-color:var(--primary);box-shadow:0 0 0 4px rgba(80,27,44,.14)}
-.field small{color:var(--primary);font-size:12.5px;font-weight:500}
-#cf-send{justify-self:start;padding:15px 28px;font-size:15px}
-#cf-status{margin-top:12px;font-size:14px;color:var(--muted)}
-#cf-status a{color:var(--primary);text-decoration:underline}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.contact-side{position:sticky;top:100px;padding-top:8px}
+.contact-side .h2{max-width:460px}
+.contact-lead{color:var(--muted);font-size:16.5px;line-height:1.65;max-width:460px;margin:0 0 28px}
+.contact-ways{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:460px}
+.cway{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;color:var(--text);text-decoration:none;transition:border-color .2s,box-shadow .2s}
+a.cway{min-height:72px}
+a.cway:hover{border-color:var(--primary-line);box-shadow:0 8px 24px -16px rgba(80,27,44,.35)}
+a.cway:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.cway-ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.cway-ico svg{width:21px;height:21px}
+.cway-ico.cway-wa{background:#E8F8EE;color:#128C4A}
+.cway>span{flex:1;min-width:0;display:grid;gap:2px}
+.cway b{font-size:15.5px;font-weight:600;color:var(--text)}
+.cway small{font-size:14px;color:var(--muted);line-height:1.45}
+.cway em{font-style:normal;color:var(--primary);font-size:17px;opacity:.55;transition:opacity .2s,transform .2s}
+a.cway:hover em{opacity:1;transform:translateX(2px)}
+.cway-link{justify-self:start;margin-top:4px;font-size:13.5px;font-weight:600;color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:36px;box-shadow:0 18px 44px -30px rgba(23,25,29,.28)}
+.form-title{grid-column:1/-1;font-size:21px;font-weight:700;margin:0 0 4px;padding-bottom:16px;border-bottom:1px solid var(--line);position:relative}
+.form-title::after{content:"";position:absolute;left:0;bottom:-1px;width:44px;height:2px;background:var(--gold)}
+.field{display:grid;gap:7px;align-content:start;min-width:0} .field.full{grid-column:1/-1}
+.field label{font-size:14px;font-weight:600;color:var(--text)}
+.field input,.field select,.field textarea{background:var(--surface);border:1px solid #D9D3CC;border-radius:var(--r-sm);padding:0 14px;min-height:50px;font:inherit;font-size:15px;color:var(--text);width:100%;transition:border-color .2s,box-shadow .2s}
+.field select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23501B2C' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
+.field select:invalid{color:var(--muted)}
+.field textarea{padding:13px 14px;min-height:140px;resize:vertical;line-height:1.55}
+.field input::placeholder,.field textarea::placeholder{color:#8F8882}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:#C5BDB4}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px rgba(80,27,44,.13)}
+.field.has-err input,.field.has-err select,.field.has-err textarea{border-color:#B3261E}
+.field.has-err input:focus-visible,.field.has-err select:focus-visible,.field.has-err textarea:focus-visible{box-shadow:0 0 0 4px rgba(179,38,30,.13)}
+.field-err{color:#B3261E;font-size:13px;font-weight:500;min-height:0}
+.field-err:empty{display:none}
+.form-actions{gap:10px;margin-top:4px}
+#cf-send{width:100%;justify-content:center;min-height:54px;font-size:16px}
+#cf-send[aria-busy="true"]{opacity:.75;cursor:progress}
+.form-note{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+.form-status{margin-top:6px;padding:14px 16px;border-radius:var(--r-sm);font-size:14.5px;line-height:1.55;border:1px solid var(--line);background:var(--background);color:var(--text)}
+.form-status:focus{outline:0}
+.form-status a:not(.btn){color:var(--primary);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.form-status.is-ok{background:#EEF7F0;border-color:#BFE0C8}
+.form-status.is-err{background:#FBEFEE;border-color:#EBC5C2}
+.status-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.status-actions .btn{padding:11px 18px;font-size:14px}
 
 /* ---- rodape (grafite) ---- */
 footer{background:var(--dark);color:var(--on-dark);padding:0 0 28px;position:relative;overflow:hidden}
@@ -377,6 +636,8 @@ footer .wrap{position:relative}
 
 /* ---- botao flutuante ---- */
 .wa-float{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;background:var(--wa);color:var(--wa-text);font-weight:600;font-size:14px;padding:12px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(23,25,29,.28)}
+.wa-float{transition:opacity .25s,transform .25s}
+@media (max-width:980px){body.form-in-view .wa-float{opacity:0;transform:translateY(16px);pointer-events:none}}
 .wa-float:hover{background:var(--wa-hover)}
 .wa-float svg{width:22px;height:22px}
 
@@ -425,6 +686,13 @@ footer .wrap{position:relative}
   .fg{min-width:160px;margin-bottom:0}
   .grid{grid-template-columns:repeat(2,1fr)}
   .fgrid{grid-template-columns:1fr 1fr}
+  .showcase{padding:64px 0 56px}
+  .sc-stage{grid-template-columns:1fr;gap:0;min-height:0}
+  .sc-visual{order:-1;height:430px;margin-top:8px}
+  .sc-tilt{width:min(170px,40vw)}
+  .sc-word{font-size:22vw}
+  .sc-card{max-width:none}
+  .sc-chip{right:-22%}
 }
 @media (max-width:560px){
   header.site{padding:10px 12px 0;height:78px}
@@ -453,13 +721,22 @@ footer .wrap{position:relative}
   .demo-side{display:none}
   .dcard{padding:20px}
   .care-card{padding:22px}
-  .form{padding:20px;border-radius:18px}
+  .form{padding:22px 18px;border-radius:18px;gap:16px}.form-title{font-size:19px}.cway{padding:14px 16px}
   .f-cta{padding:36px 0}.f-cta-btns .btn{flex:1 1 100%}
   .wa-float span{display:none}
   .wa-float{padding:14px}
   .duke-badge img{height:150px}.bubble{bottom:118px;right:90px}
+  .sc-visual{height:350px}
+  .sc-tilt{width:min(140px,38vw)}
+  .sc-chip{right:-62%;top:auto;bottom:10%;padding:8px 12px}
+  /* fotos (iPhone/Xiaomi): selo so no canto de cima; sem "bottom", senao o selo estica entre topo e base */
+  .sc-tilt[data-kind=photo] .sc-chip{right:0;top:-8%;bottom:auto}
+  .sc-chip b{font-size:14px}
+  .sc-card{padding:22px}
+  .sc-actions .btn{flex:1 1 auto}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-word,.hero-mascot,.hero-copy>*,.hero-lines,.hero-track{animation:none}.js .rv{opacity:1}.js .rv.in{animation:none}*{transition:none!important}.btn:hover,.dcard:hover,.sv:hover,.card:hover,.entry-card:hover,.alt:hover{transform:none}.card:hover .thumb svg{transform:none}.photo:hover>img.f{transform:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-word,.hero-mascot,.hero-copy>*,.hero-lines,.hero-track{animation:none}.js .rv{opacity:1}.js .rv.in{animation:none}*{transition:none!important}.btn:hover,.dcard:hover,.sv:hover,.card:hover,.entry-card:hover,.alt:hover{transform:none}.card:hover .thumb-dev{transform:none}.photo:hover>img.f{transform:none}.sc-float,.sc-shadow,.sc-glow{animation:none}.pd[open]{animation:none}}
+@media (max-width:980px){.care-visual{width:min(420px,100%)}}
 </style>
 <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('js')</script>
 </head>
@@ -566,26 +843,55 @@ footer .wrap{position:relative}
   </div>
 </section>
 
-<section id="novidades">
+<section class="showcase" id="novidades" aria-labelledby="sc-title">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Destaques</p>
-      <h2>Em destaque na Duke</h2>
-      <p>Alguns dos aparelhos da loja. Consulte a disponibilidade pelo WhatsApp.</p>
+    <div class="sc-head">
+      <div>
+        <p class="eyebrow">Vitrine Duke</p>
+        <h2 id="sc-title">Em destaque na loja</h2>
+        <p>Uma seleção do que está na vitrine agora. Escolha o seu e a equipe confirma a disponibilidade pelo WhatsApp.</p>
+      </div>
+      <div class="sc-nav">
+        <button class="sc-arrow" type="button" id="scPrev" aria-label="Produto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <span class="sc-count" id="scCount" aria-hidden="true"></span>
+        <button class="sc-arrow" type="button" id="scNext" aria-label="Próximo produto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
     </div>
-    <div class="rail" id="newArrivalsRail"></div>
+    <div class="sc-stage" id="scStage">
+      <div class="sc-card">
+        <p class="pill"><span class="dot" aria-hidden="true"></span><span id="scCond"></span></p>
+        <h3 id="scName"></h3>
+        <p class="sc-specs" id="scSpecs"></p>
+        <p class="sc-price" id="scPrice"></p>
+        <p class="sc-pay">Pix, cartão ou parcelado. Valor confirmado no WhatsApp.</p>
+        <div class="sc-actions">
+          <a class="btn btn-gold" id="scBuy" href="https://wa.me/5524999327549" target="_blank" rel="noopener">Quero esse</a>
+          <button class="btn btn-ghost-light" type="button" id="scMore">Ver detalhes</button>
+        </div>
+      </div>
+      <div class="sc-visual" id="scVisual" aria-hidden="true">
+        <p class="sc-word" id="scWord"></p>
+        <span class="sc-glow"></span>
+        <span class="sc-shadow"></span>
+        <div class="sc-tilt" id="scTilt">
+          <div class="sc-device"><div class="sc-float" id="scDevice"></div></div>
+          <div class="sc-chip"><small id="scChipLabel"></small><b id="scChip"></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-thumbs" id="scThumbs" role="group" aria-label="Escolher produto em destaque"></div>
+    <p class="sr" id="scStatus" role="status"></p>
   </div>
 </section>
-
-<hr class="rule">
 
 <section id="produtos">
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Catálogo</p>
-      <h2>Encontre o seu próximo aparelho</h2>
-      <p>Busque ou filtre por categoria, condição e faixa de preço. Todo pedido é confirmado direto no WhatsApp.</p>
+      <h2>iPhones, Xiaomi e acessórios da Duke</h2>
+      <p>Escolha a aba, busque pelo modelo e toque no produto para ver a ficha técnica. Preço e disponibilidade são informados direto no WhatsApp.</p>
     </div>
+    <div class="cat-tabs" id="catTabs" role="group" aria-label="Categorias do catálogo"></div>
     <div class="tools">
       <label class="sr" for="q">Buscar produto</label>
       <input class="search" id="q" type="search" placeholder="Buscar por nome ou modelo" autocomplete="off">
@@ -593,12 +899,13 @@ footer .wrap{position:relative}
     </div>
     <div class="shell">
       <aside class="filters" aria-label="Filtros do catálogo">
-        <div class="fg"><h4>Categoria</h4><div id="filterCategory"></div></div>
+        <div class="fg"><h4>Tipo de acessório</h4><div id="filterSub"></div></div>
         <div class="fg"><h4>Condição</h4><div id="filterCondicao"></div></div>
         <div class="fg"><h4>Faixa de preço</h4><div id="filterPreco"></div></div>
       </aside>
       <div>
         <div class="grid" id="productGrid"></div>
+        <div class="more-wrap"><button class="btn btn-outline" type="button" id="moreBtn" hidden>Mostrar mais</button></div>
         <div class="empty" id="emptyState">
           <img src="assets/duke-mascote.webp" width="96" height="143" loading="lazy" alt="Duke, o mascote da Duke Tech">
           <h4>Nada por aqui ainda</h4>
@@ -610,34 +917,77 @@ footer .wrap{position:relative}
   </div>
 </section>
 
+<!-- Janela de detalhes do produto (abre ao clicar no card ou em "Ver detalhes" na vitrine) -->
+<dialog class="pd" id="pd" aria-labelledby="pdName">
+  <div class="pd-box">
+    <button type="button" class="pd-close" id="pdClose" aria-label="Fechar detalhes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="pd-media">
+      <span class="pd-glow" aria-hidden="true"></span>
+      <div class="pd-img" id="pdImg"></div>
+    </div>
+    <div class="pd-body">
+      <p class="pill"><span class="dot" aria-hidden="true"></span><span id="pdCat"></span></p>
+      <h3 id="pdName"></h3>
+      <p class="pd-specs" id="pdSpecs"></p>
+      <h4 class="pd-sub">Ficha técnica</h4>
+      <dl class="pd-spec" id="pdInfo"></dl>
+      <div class="pd-price"><b id="pdPrice"></b><span id="pdPay"></span></div>
+      <div class="pd-actions">
+        <a class="btn btn-wa" id="pdWa" href="https://wa.me/5524999327549" target="_blank" rel="noopener">Consultar no WhatsApp</a>
+        <a class="btn btn-ghost-light" href="#sobre" id="pdVisit">Ver na loja</a>
+      </div>
+      <p class="pd-note" id="pdNote">Imagem ilustrativa do modelo. Cor, capacidade e condição confirmadas no atendimento.</p>
+    </div>
+  </div>
+</dialog>
+
 <hr class="rule">
 
-<section id="assistencia" aria-labelledby="care-title">
-  <div class="wrap care-grid">
-    <div>
-      <p class="eyebrow">Duke Care</p>
-      <h2 class="h2" id="care-title">Assistência técnica, sem enrolação</h2>
-      <p class="lead-sm">Diagnóstico transparente, peças de qualidade e técnicos especializados para celulares, smartphones, computadores e eletrônicos.</p>
-      <ul class="care-list">
-        <li>Troca de tela</li>
-        <li>Troca de bateria</li>
-        <li>Diagnóstico completo</li>
-        <li>Configuração de aparelho</li>
-        <li>Manutenção geral</li>
-      </ul>
-      <div class="trust">
-        <div><b>Garantia</b>no serviço realizado</div>
-        <div><b>Prazo</b>informado no orçamento</div>
+<section id="assistencia" class="care" aria-labelledby="care-title">
+  <div class="wrap">
+    <div class="care-top">
+      <div class="care-head">
+        <p class="eyebrow">Duke Care</p>
+        <h2 class="h2" id="care-title">Assistência técnica, sem enrolação</h2>
+        <p class="care-lead">Reparo de celulares e computadores com diagnóstico claro e orçamento antes do serviço.</p>
       </div>
-      <a class="btn btn-primary" href="https://wa.me/5524999327549?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20de%20assist%C3%AAncia%20t%C3%A9cnica%20na%20Duke%20Care." target="_blank" rel="noopener">Solicitar orçamento</a>
+    <figure class="care-visual" id="careStage" role="img" aria-label="Celular se abrindo em camadas: tela, estrutura, câmeras, bateria, placa e tampa traseira, e fechando novamente">
+      <span class="care-glow" aria-hidden="true"></span>
+      <span class="care-shadow" aria-hidden="true"></span>
+      <div class="care-parts" aria-hidden="true">
+        <div class="care-layers" id="careLayers">
+        <img class="care-part" data-part="back" data-closed="0.5,1" data-open="17,13" data-src="assets/care/care-back.webp" width="900" height="900" decoding="async" alt="">
+        <img class="care-part" data-part="pcb" data-closed="0,0" data-open="5,4" data-src="assets/care/care-pcb.webp" width="900" height="900" decoding="async" alt="">
+        <img class="care-part" data-part="bateria" data-closed="0,0" data-open="-4,-3" data-src="assets/care/care-bateria.webp" width="900" height="900" decoding="async" alt="">
+        <img class="care-part" data-part="cam-sup" data-closed="0,0" data-open="-9,-7" data-src="assets/care/care-cam-sup.webp" width="900" height="900" decoding="async" alt="">
+        <img class="care-part" data-part="cam-inf" data-closed="0,0" data-open="-12,-9" data-src="assets/care/care-cam-inf.webp" width="900" height="900" decoding="async" alt="">
+        <img class="care-part" data-part="estrutura" data-closed="-0.3,-0.5" data-open="-16,-12" data-src="assets/care/care-estrutura.webp" width="900" height="900" decoding="async" alt="">
+        <img class="care-part" data-part="tela" data-closed="-0.6,-1.2" data-open="-30,-23" data-src="assets/care/care-tela.webp" width="900" height="900" decoding="async" alt="">
+        </div>
+        <!-- foto unica do aparelho montado: cobre a pilha de camadas enquanto o celular esta fechado -->
+        <img class="care-closed" id="careClosed" src="assets/care/care-fechado.webp" width="900" height="900" decoding="async" alt="">
+      </div>
+    </figure>
+      <ul class="care-services" aria-label="Serviços da assistência">
+        <li><a class="care-svc" href="https://wa.me/5524999327549?text=Ol%C3%A1!%20Quero%20um%20or%C3%A7amento%20de%20troca%20de%20tela%20na%20Duke%20Care.%20O%20modelo%20do%20meu%20aparelho%20%C3%A9%3A%20" target="_blank" rel="noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="m9.5 7 3 3-2 2 3.5 4"/></svg></i><span>Troca de tela</span><b aria-hidden="true">↗</b><span class="sr"> (abre o WhatsApp)</span></a></li>
+        <li><a class="care-svc" href="https://wa.me/5524999327549?text=Ol%C3%A1!%20Quero%20um%20or%C3%A7amento%20de%20troca%20de%20bateria%20na%20Duke%20Care.%20O%20modelo%20do%20meu%20aparelho%20%C3%A9%3A%20" target="_blank" rel="noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="16" height="9" rx="2"/><path d="M21 10.5v3M7 10.5v3M10 10.5v3"/></svg></i><span>Troca de bateria</span><b aria-hidden="true">↗</b><span class="sr"> (abre o WhatsApp)</span></a></li>
+        <li><a class="care-svc" href="https://wa.me/5524999327549?text=Ol%C3%A1!%20Quero%20um%20or%C3%A7amento%20de%20diagn%C3%B3stico%20completo%20na%20Duke%20Care.%20O%20modelo%20do%20meu%20aparelho%20%C3%A9%3A%20" target="_blank" rel="noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M8 11h1.5l1-2 1.5 4 1-2H14"/></svg></i><span>Diagnóstico completo</span><b aria-hidden="true">↗</b><span class="sr"> (abre o WhatsApp)</span></a></li>
+        <li><a class="care-svc" href="https://wa.me/5524999327549?text=Ol%C3%A1!%20Quero%20um%20or%C3%A7amento%20de%20configura%C3%A7%C3%A3o%20de%20aparelho%20na%20Duke%20Care.%20O%20modelo%20do%20meu%20aparelho%20%C3%A9%3A%20" target="_blank" rel="noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></i><span>Configuração de aparelho</span><b aria-hidden="true">↗</b><span class="sr"> (abre o WhatsApp)</span></a></li>
+        <li><a class="care-svc" href="https://wa.me/5524999327549?text=Ol%C3%A1!%20Quero%20um%20or%C3%A7amento%20de%20manuten%C3%A7%C3%A3o%20geral%20na%20Duke%20Care.%20O%20modelo%20do%20meu%20aparelho%20%C3%A9%3A%20" target="_blank" rel="noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.3-.7-.7-2.3 2.5-2.5Z"/></svg></i><span>Manutenção geral</span><b aria-hidden="true">↗</b><span class="sr"> (abre o WhatsApp)</span></a></li>
+      </ul>
+      <div class="care-cta">
+        <a class="btn btn-care" href="https://wa.me/5524999327549?text=Ol%C3%A1!%20Quero%20pedir%20um%20or%C3%A7amento%20na%20Duke%20Care.%20Modelo%20do%20aparelho%3A%20...%20Problema%3A%20..." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.13c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.58-.36.78-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.58.83 2 .9 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.29-.13.57.17.28.75 1.24 1.61 2.01 1.11 1 2.05 1.31 2.33 1.46.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.63-.14.26.09 1.66.78 1.94.93.28.14.47.21.53.33.07.12.07.68-.16 1.35Z"/></svg>Pedir orçamento no WhatsApp</a>
+        <p class="care-hint">Conte o modelo do aparelho e o problema.</p>
+        <p class="care-trust"><span>Garantia no serviço</span><span>Orçamento antes do reparo</span><span>Prazo informado</span></p>
+      </div>
     </div>
-    <div class="care-card">
+    <div class="care-steps">
       <h3>Como funciona</h3>
-      <ol class="steps" aria-label="Como funciona a assistência">
-        <li><div><b>Traga o aparelho</b><span>Na loja do Belvedere Shopping, ou chame no WhatsApp antes para descrever o problema.</span></div></li>
-        <li><div><b>Diagnóstico e orçamento</b><span>Avaliamos o aparelho e explicamos o que precisa ser feito e quanto custa.</span></div></li>
-        <li><div><b>Aprovação e reparo</b><span>O reparo só começa depois da sua aprovação.</span></div></li>
-        <li><div><b>Teste e retirada</b><span>Testamos o aparelho e avisamos pelo WhatsApp quando estiver pronto.</span></div></li>
+      <ol class="care-steps-list">
+      <li class="care-step"><b>Traga o aparelho</b><span>Na loja do Belvedere Shopping ou descreva o problema pelo WhatsApp.</span></li>
+      <li class="care-step"><b>Diagnóstico e orçamento</b><span>Avaliamos o aparelho e explicamos o que precisa ser feito e quanto custa.</span></li>
+      <li class="care-step"><b>Aprovação e reparo</b><span>O reparo só começa depois da sua aprovação.</span></li>
+      <li class="care-step"><b>Teste e retirada</b><span>Testamos o aparelho e avisamos pelo WhatsApp quando estiver pronto.</span></li>
       </ol>
     </div>
   </div>
@@ -659,70 +1009,23 @@ footer .wrap{position:relative}
       </div>
     </div>
 
-    <div class="gestao" aria-labelledby="gestao-title">
-      <div class="gestao-copy">
-        <p class="eyebrow">Em destaque · Sistema de gestão</p>
-        <h3 id="gestao-title">Duke Tech Gestão: a operação inteira em um só painel.</h3>
-        <p>Sistema de gestão desenvolvido pela Duke Solutions para a operação da própria Duke Tech. Desenvolvemos sistemas como este, adaptados à rotina da sua empresa.</p>
-        <ul class="benefits">
-          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5.5H5v15h14v-15h-2M9 12h6M9 16h4"/></svg></i><div><b>Comandas com histórico</b><span>Cada etapa do atendimento fica registrada.</span></div></li>
-          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></i><div><b>Acompanhamento online</b><span>O cliente consulta o andamento pelo código.</span></div></li>
-          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg></i><div><b>Mensagens para WhatsApp</b><span>Avisos de status prontos para enviar.</span></div></li>
-          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></i><div><b>Estoque com alerta</b><span>Aviso de estoque baixo e sem estoque.</span></div></li>
-          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></i><div><b>Vendas e financeiro</b><span>Vendas, contas e relatórios no mesmo lugar.</span></div></li>
-          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><div><b>Acesso por perfil</b><span>Administrador, operação e técnico.</span></div></li>
+    <div class="sol-feature" aria-labelledby="solf-title">
+      <div class="solf-copy">
+        <p class="eyebrow">Sistemas sob medida</p>
+        <h3 id="solf-title">Um sistema que acompanha o jeito da sua empresa trabalhar.</h3>
+        <p class="solf-desc">Desenvolvemos sistemas de gestão, CRMs, plataformas, sites e integrações sob medida para organizar processos e facilitar a operação do seu negócio.</p>
+        <ul class="solf-list" aria-label="O que o sistema pode fazer">
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.2a3 3 0 0 1 0 5.6M17.5 19a5 5 0 0 0-2.4-4.3"/></svg></i><span>Gestão de clientes e vendas</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="M4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg></i><span>Controle financeiro e estoque</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z"/></svg></i><span>Automações e integrações</span></li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></i><span>Painéis e relatórios personalizados</span></li>
         </ul>
-        <a class="btn btn-gold" href="https://wa.me/5524999327549?text=Ol%C3%A1%2C%20quero%20conhecer%20o%20sistema%20de%20gest%C3%A3o%20da%20Duke%20Solutions." target="_blank" rel="noopener">Solicitar demonstração</a>
+        <a class="btn btn-gold solf-btn" href="https://wa.me/5524999327549?text=Ol%C3%A1!%20Tenho%20interesse%20em%20um%20sistema%20sob%20medida%20para%20minha%20empresa." target="_blank" rel="noopener">Solicitar meu sistema</a>
       </div>
-
-      <div class="demo">
-        <div class="demo-tabs" role="tablist" aria-label="Telas do sistema de gestão">
-          <button class="demo-tab" type="button" role="tab" id="tab-comandas" aria-controls="panel-comandas" aria-selected="true">Comandas</button>
-          <button class="demo-tab" type="button" role="tab" id="tab-acompanhar" aria-controls="panel-acompanhar" aria-selected="false" tabindex="-1">Acompanhamento</button>
-          <button class="demo-tab" type="button" role="tab" id="tab-estoque" aria-controls="panel-estoque" aria-selected="false" tabindex="-1">Estoque</button>
-        </div>
-        <div class="demo-frame">
-          <div class="demo-bar" aria-hidden="true"><span class="demo-dots"><span></span><span></span><span></span></span><span class="demo-url">Duke Tech Gestão</span></div>
-          <div class="demo-body">
-            <div class="demo-side" aria-hidden="true">
-              <span class="brand"><i>D</i>Duke Tech</span>
-              <span>Visão geral</span><span class="on" data-side="comandas">Comandas</span><span>Clientes</span><span>Aparelhos</span><span>Agenda</span><span data-side="estoque">Estoque</span><span>Vendas</span><span>Financeiro</span>
-            </div>
-            <div class="demo-main">
-              <div class="demo-panel" role="tabpanel" id="panel-comandas" aria-labelledby="tab-comandas">
-                <div class="demo-h"><span><b>Comandas</b><small>Atendimentos da assistência</small></span><span class="demo-btn" aria-hidden="true">+ Nova comanda</span></div>
-                <ul class="demo-rows">
-                  <li><span>Smartphone <small>· troca de tela</small></span><span class="badge b-gold">Em diagnóstico</span></li>
-                  <li><span>Notebook <small>· manutenção geral</small></span><span class="badge b-wine">Aguardando aprovação</span></li>
-                  <li><span>Smartphone <small>· troca de bateria</small></span><span class="badge b-dark">Em reparo</span></li>
-                  <li><span>Tablet <small>· diagnóstico completo</small></span><span class="badge b-ok">Pronto para retirada</span></li>
-                </ul>
-              </div>
-              <div class="demo-panel" role="tabpanel" id="panel-acompanhar" aria-labelledby="tab-acompanhar" hidden>
-                <div class="demo-h"><span><b>Acompanhamento do cliente</b><small>Consulta pública pelo código da comanda</small></span></div>
-                <ol class="track">
-                  <li class="done">Recebido</li>
-                  <li class="done">Em diagnóstico</li>
-                  <li class="done">Orçamento enviado</li>
-                  <li class="done">Aprovado</li>
-                  <li class="now" aria-current="step">Em reparo</li>
-                  <li>Pronto para retirada</li>
-                </ol>
-              </div>
-              <div class="demo-panel" role="tabpanel" id="panel-estoque" aria-labelledby="tab-estoque" hidden>
-                <div class="demo-h"><span><b>Estoque</b><small>Situação de cada produto</small></span></div>
-                <ul class="demo-rows">
-                  <li><span>Película de vidro</span><span class="badge b-ok">Ativo</span></li>
-                  <li><span>Capa de silicone</span><span class="badge b-gold">Estoque baixo</span></li>
-                  <li><span>Cabo USB-C</span><span class="badge b-ok">Ativo</span></li>
-                  <li><span>Carregador USB-C</span><span class="badge b-wine">Sem estoque</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="demo-note">Tela ilustrativa, com dados fictícios.</p>
-      </div>
+      <figure class="solf-shot">
+        <img src="assets/solutions-monitor.webp" width="1200" height="878" loading="lazy" decoding="async" alt="Monitor exibindo um painel de gestão com indicadores de faturamento, vendas, clientes e pedidos, gráfico mensal e lista de pedidos recentes">
+        <figcaption>Imagem ilustrativa</figcaption>
+      </figure>
     </div>
 
     <h3 class="sol-sub">Outras frentes</h3>
@@ -788,32 +1091,39 @@ footer .wrap{position:relative}
   </div>
 </section>
 
-<section class="contact" id="contato">
+<section class="contact" id="contato" aria-labelledby="contact-title">
   <div class="wrap">
     <div class="contact-side">
-      <div class="section-head" style="margin-bottom:24px">
-        <p class="eyebrow">Contato</p>
-        <h2>Precisa de tecnologia, reparo ou uma solução para sua empresa?</h2>
-        <p>Conte o que você precisa e a equipe da Duke Tech orienta o próximo passo pelo WhatsApp.</p>
-      </div>
-      <a class="alt" href="https://wa.me/5524999327549" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg></i><span><b>WhatsApp</b>(24) 99932-7549</span></a>
-      <a class="alt" href="tel:+5524999327549"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></i><span><b>Ligar agora</b>(24) 99932-7549</span></a>
-      <a class="alt" href="#sobre"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><span><b>Visite a loja</b>Belvedere Shopping</span></a>
+      <p class="eyebrow">Contato</p>
+      <h2 class="h2" id="contact-title">Como podemos ajudar você?</h2>
+      <p class="contact-lead">Celulares, assistência técnica e sistemas sob medida. Conte o que você precisa e fale com a equipe Duke Tech.</p>
+      <ul class="contact-ways">
+        <li><a class="cway" href="https://wa.me/5524999327549" target="_blank" rel="noopener"><i class="cway-ico cway-wa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.13c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.58-.36.78-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.58.83 2 .9 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.29-.13.57.17.28.75 1.24 1.61 2.01 1.11 1 2.05 1.31 2.33 1.46.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.63-.14.26.09 1.66.78 1.94.93.28.14.47.21.53.33.07.12.07.68-.16 1.35Z"/></svg></i><span><b>Conversar no WhatsApp</b><small>(24) 99932-7549</small></span><em aria-hidden="true">↗</em><span class="sr"> (abre o WhatsApp)</span></a></li>
+        <li><a class="cway" href="tel:+5524999327549"><i class="cway-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></i><span><b>Ligar para a Duke Tech</b><small>(24) 99932-7549</small></span><em aria-hidden="true">→</em></a></li>
+        <li><div class="cway cway-static"><i class="cway-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg></i><span><b>Visite nossa loja</b><small>Belvedere Shopping, loja térrea, entrada principal</small><a class="cway-link" href="#sobre">Ver horário de funcionamento</a></span></div></li>
+      </ul>
     </div>
-    <form class="form" id="contactForm" novalidate>
-      <div class="field"><label for="cf-nome">Nome</label><input id="cf-nome" name="nome" type="text" autocomplete="name" required></div>
-      <div class="field"><label for="cf-tel">Telefone com WhatsApp</label><input id="cf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(24) 99999-9999" required></div>
+    <form class="form" id="contactForm" novalidate aria-labelledby="cf-title">
+      <h3 class="form-title" id="cf-title">Conte o que você precisa</h3>
+      <div class="field"><label for="cf-nome">Nome</label><input id="cf-nome" name="nome" type="text" autocomplete="name" required aria-describedby="cf-nome-err"><small class="field-err" id="cf-nome-err"></small></div>
+      <div class="field"><label for="cf-tel">Telefone com WhatsApp</label><input id="cf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(24) 99999-9999" required aria-describedby="cf-tel-err"><small class="field-err" id="cf-tel-err"></small></div>
       <div class="field full"><label for="cf-assunto">Assunto</label>
-        <select id="cf-assunto" name="assunto">
-          <option>Duke Solutions (software sob medida)</option>
-          <option>Duke Care (assistência técnica)</option>
-          <option>Comprar um aparelho ou acessório</option>
-          <option>Outro assunto</option>
+        <select id="cf-assunto" name="assunto" required aria-describedby="cf-assunto-err">
+          <option value="" selected disabled>Selecione o assunto</option>
+          <option value="Comprar um aparelho ou acessório">Comprar celular ou acessório</option>
+          <option value="Duke Care (assistência técnica)">Assistência técnica (Duke Care)</option>
+          <option value="Duke Solutions (software sob medida)">Sistema, site ou software sob medida (Duke Solutions)</option>
+          <option value="Outro assunto">Outro assunto</option>
         </select>
+        <small class="field-err" id="cf-assunto-err"></small>
       </div>
-      <div class="field full"><label for="cf-msg">Mensagem</label><textarea id="cf-msg" name="msg" required></textarea><small id="cf-erro" role="alert"></small></div>
+      <div class="field full"><label for="cf-msg">Mensagem</label><textarea id="cf-msg" name="msg" required placeholder="Descreva sua necessidade. Para assistência técnica, informe o modelo do aparelho e o problema." aria-describedby="cf-msg-err"></textarea><small class="field-err" id="cf-msg-err"></small></div>
       <div class="field full" aria-hidden="true" style="position:absolute;left:-9999px"><label for="cf-site">Não preencha este campo</label><input id="cf-site" name="website" tabindex="-1" autocomplete="off"></div>
-      <div class="field full"><button class="btn btn-primary" type="submit" id="cf-send">Enviar mensagem</button><p id="cf-status" role="status"></p></div>
+      <div class="field full form-actions">
+        <button class="btn btn-primary" type="submit" id="cf-send">Enviar mensagem</button>
+        <p class="form-note">A equipe responde pelo WhatsApp informado.</p>
+        <div class="form-status" id="cf-status" role="status" aria-live="polite" hidden></div>
+      </div>
     </form>
   </div>
 </section>
@@ -882,75 +1192,515 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.class
 
 // ---- Catalogo ----
 // ATENCAO: produtos, precos e specs abaixo sao EXEMPLOS. Substituir pelos itens reais da loja.
-// Para usar foto propria, coloque o arquivo em /assets e preencha "photo": "assets/arquivo.jpg".
-const ICONS = {
-  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>',
-  laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/></svg>',
-  headset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>',
+// FOTOS: assets/produtos/ tem as imagens oficiais da Apple (iphone-12 ate iphone-18-pro-max, iphone-air, iphone-16e, iphone-17e, iphone-se-3a-geracao).
+// Para usar, preencha "photo": "assets/produtos/iphone-16-pro.webp". Outras fotos: PNG/WebP recortado, fundo transparente.
+// Sem foto, o site desenha o aparelho:
+//   icon:   'phone' | 'laptop' | 'buds' | 'charger'
+//   tint:   [cor clara, cor escura] do acabamento
+//   lenses: 0 a 3 (0 = capa, mostra o recorte da câmera) · layout:'vertical' = câmeras em coluna (Android)
+//   word:   palavra gigante no fundo da vitrine · featured:true = aparece na Vitrine Duke
+// price:null = "Sob consulta" (o botao pede preco e disponibilidade). cond:'consulta' = condicao a confirmar.
+// Para colocar preco: price:6499, tier:'alta'|'media'|'baixa', cond:'novo'|'seminovo'.
+// ===== FICHA TECNICA DOS iPHONES (dados oficiais da Apple) =====
+// Modelo sem entrada aqui = a janela mostra "ficha completa com a equipe".
+const S = (tela, chip, tras, front, con, bio, ano, extra) => ({tela, chip, tras, front, con, bio, ano, extra});
+const SPEC = {
+  'iphone-12-mini':    S('5,4" Super Retina XDR (OLED)', 'A14 Bionic', 'Dupla de 12 MP (grande-angular e ultra-angular)', '12 MP', 'Lightning', 'Face ID', '2020', '5G'),
+  'iphone-12':         S('6,1" Super Retina XDR (OLED)', 'A14 Bionic', 'Dupla de 12 MP (grande-angular e ultra-angular)', '12 MP', 'Lightning', 'Face ID', '2020', '5G'),
+  'iphone-13-mini':    S('5,4" Super Retina XDR (OLED)', 'A15 Bionic', 'Dupla de 12 MP, com Modo Cinema', '12 MP', 'Lightning', 'Face ID', '2021', '5G'),
+  'iphone-13':         S('6,1" Super Retina XDR (OLED)', 'A15 Bionic', 'Dupla de 12 MP, com Modo Cinema', '12 MP', 'Lightning', 'Face ID', '2021', '5G'),
+  'iphone-13-pro':     S('6,1" Super Retina XDR com ProMotion (120 Hz)', 'A15 Bionic', 'Tripla de 12 MP, zoom óptico de 3x', '12 MP', 'Lightning', 'Face ID', '2021', '5G'),
+  'iphone-13-pro-max': S('6,7" Super Retina XDR com ProMotion (120 Hz)', 'A15 Bionic', 'Tripla de 12 MP, zoom óptico de 3x', '12 MP', 'Lightning', 'Face ID', '2021', '5G'),
+  'iphone-14':         S('6,1" Super Retina XDR (OLED)', 'A15 Bionic', 'Dupla de 12 MP', '12 MP', 'Lightning', 'Face ID', '2022', 'Detecção de Acidente'),
+  'iphone-14-plus':    S('6,7" Super Retina XDR (OLED)', 'A15 Bionic', 'Dupla de 12 MP', '12 MP', 'Lightning', 'Face ID', '2022', 'Detecção de Acidente'),
+  'iphone-14-pro':     S('6,1" com ProMotion, Dynamic Island e tela sempre ativa', 'A16 Bionic', 'Tripla: principal de 48 MP, ultra-angular e teleobjetiva 3x', '12 MP', 'Lightning', 'Face ID', '2022', 'Detecção de Acidente'),
+  'iphone-14-pro-max': S('6,7" com ProMotion, Dynamic Island e tela sempre ativa', 'A16 Bionic', 'Tripla: principal de 48 MP, ultra-angular e teleobjetiva 3x', '12 MP', 'Lightning', 'Face ID', '2022', 'Detecção de Acidente'),
+  'iphone-15':         S('6,1" Super Retina XDR com Dynamic Island', 'A16 Bionic', 'Dupla: principal de 48 MP e ultra-angular', '12 MP', 'USB-C', 'Face ID', '2023', ''),
+  'iphone-15-plus':    S('6,7" Super Retina XDR com Dynamic Island', 'A16 Bionic', 'Dupla: principal de 48 MP e ultra-angular', '12 MP', 'USB-C', 'Face ID', '2023', ''),
+  'iphone-15-pro':     S('6,1" com ProMotion e Dynamic Island', 'A17 Pro', 'Tripla: principal de 48 MP, ultra-angular e teleobjetiva 3x', '12 MP', 'USB-C', 'Face ID', '2023', 'Estrutura em titânio e botão de Ação'),
+  'iphone-15-pro-max': S('6,7" com ProMotion e Dynamic Island', 'A17 Pro', 'Tripla: principal de 48 MP, ultra-angular e teleobjetiva 5x', '12 MP', 'USB-C', 'Face ID', '2023', 'Estrutura em titânio e botão de Ação'),
+  'iphone-16':         S('6,1" Super Retina XDR com Dynamic Island', 'A18', 'Dupla: Fusion de 48 MP e ultra-angular', '12 MP', 'USB-C', 'Face ID', '2024', 'Controle da Câmera e botão de Ação'),
+  'iphone-16-plus':    S('6,7" Super Retina XDR com Dynamic Island', 'A18', 'Dupla: Fusion de 48 MP e ultra-angular', '12 MP', 'USB-C', 'Face ID', '2024', 'Controle da Câmera e botão de Ação'),
+  'iphone-16-pro':     S('6,3" com ProMotion e Dynamic Island', 'A18 Pro', 'Tripla: Fusion de 48 MP, ultra-angular de 48 MP e teleobjetiva 5x', '12 MP', 'USB-C', 'Face ID', '2024', 'Estrutura em titânio e Controle da Câmera'),
+  'iphone-16-pro-max': S('6,9" com ProMotion e Dynamic Island', 'A18 Pro', 'Tripla: Fusion de 48 MP, ultra-angular de 48 MP e teleobjetiva 5x', '12 MP', 'USB-C', 'Face ID', '2024', 'Estrutura em titânio e Controle da Câmera'),
+  'iphone-16e':        S('6,1" Super Retina XDR (OLED)', 'A18', 'Fusion de 48 MP', '12 MP', 'USB-C', 'Face ID', '2025', 'Botão de Ação'),
+  'iphone-17':         S('6,3" com ProMotion (120 Hz) e Dynamic Island', 'A19', 'Dupla: Fusion de 48 MP e ultra-angular de 48 MP', '18 MP com Center Stage', 'USB-C', 'Face ID', '2025', ''),
+  'iphone-air':        S('6,5" com ProMotion e Dynamic Island', 'A19 Pro', 'Fusion de 48 MP', '18 MP com Center Stage', 'USB-C', 'Face ID', '2025', 'O iPhone mais fino já feito'),
+  'iphone-17-pro':     S('6,3" com ProMotion e Dynamic Island', 'A19 Pro', 'Tripla de 48 MP: Fusion, ultra-angular e teleobjetiva 4x', '18 MP com Center Stage', 'USB-C', 'Face ID', '2025', 'Estrutura em alumínio'),
+  'iphone-17-pro-max': S('6,9" com ProMotion e Dynamic Island', 'A19 Pro', 'Tripla de 48 MP: Fusion, ultra-angular e teleobjetiva 4x', '18 MP com Center Stage', 'USB-C', 'Face ID', '2025', 'Estrutura em alumínio'),
+  'iphone-18-pro':     S('6,3" com ProMotion, Always-On e Dynamic Island', 'A20 Pro', 'Tripla de 48 MP: Fusion com abertura variável, ultra-angular e teleobjetiva 4x', '18 MP com Center Stage', 'USB-C (USB 3)', 'Face ID', '2026', 'Resistência IP68'),
+  'iphone-18-pro-max': S('6,9" com ProMotion, Always-On e Dynamic Island', 'A20 Pro', 'Tripla de 48 MP: Fusion com abertura variável, ultra-angular e teleobjetiva 4x', '18 MP com Center Stage', 'USB-C (USB 3)', 'Face ID', '2026', 'Resistência IP68'),
+  'iphone-se-3a-geracao': S('4,7" Retina HD (LCD)', 'A15 Bionic', '12 MP', '7 MP', 'Lightning', 'Touch ID no botão de início', '2022', '5G'),
 };
-const products = [
-  {id:1, cat:'iphones', name:'iPhone 15 Pro', specs:'256GB · Titânio Natural', cond:'novo', price:8299, tier:'alta', icon:'phone', featured:true},
-  {id:2, cat:'iphones', name:'iPhone 14', specs:'128GB · Meia-noite', cond:'seminovo', price:4599, tier:'media', icon:'phone', featured:true},
-  {id:3, cat:'iphones', name:'iPhone 13', specs:'128GB · Estelar', cond:'seminovo', price:3399, tier:'media', icon:'phone'},
-  {id:4, cat:'iphones', name:'iPhone SE (3ª ger.)', specs:'64GB · Vermelho', cond:'novo', price:2999, tier:'baixa', icon:'phone'},
-  {id:5, cat:'android', name:'Samsung Galaxy S24', specs:'256GB · Violeta', cond:'novo', price:5199, tier:'alta', icon:'phone', featured:true},
-  {id:6, cat:'android', name:'Motorola Edge 50', specs:'256GB · Verde Floresta', cond:'novo', price:2799, tier:'baixa', icon:'phone'},
-  {id:7, cat:'android', name:'Xiaomi Redmi Note 13', specs:'128GB · Cinza Grafite', cond:'seminovo', price:1599, tier:'baixa', icon:'phone'},
-  {id:8, cat:'notebooks', name:'MacBook Air M2', specs:'256GB SSD · 8GB RAM', cond:'seminovo', price:7499, tier:'alta', icon:'laptop', featured:true},
-  {id:9, cat:'notebooks', name:'Dell Inspiron 15', specs:'512GB SSD · 16GB RAM', cond:'novo', price:3899, tier:'media', icon:'laptop'},
-  {id:10, cat:'acessorios', name:'AirPods Pro 2', specs:'Cancelamento de ruído', cond:'novo', price:1699, tier:'baixa', icon:'headset', featured:true},
-  {id:11, cat:'acessorios', name:'Carregador MagSafe', specs:'15W · USB-C', cond:'novo', price:249, tier:'baixa', icon:'headset'},
-  {id:12, cat:'acessorios', name:'Capa iPhone 15 Pro', specs:'Silicone premium', cond:'novo', price:129, tier:'baixa', icon:'headset'},
+function iphoneFicha(file, storage){
+  const s = SPEC[file]; if (!s) return null;
+  const rows = [['Tela', s.tela], ['Chip', s.chip], ['Câmera traseira', s.tras], ['Câmera frontal', s.front], ['Armazenamento', storage], ['Conector', s.con], ['Desbloqueio', s.bio], ['Lançamento', s.ano]];
+  if (s.extra) rows.push(['Destaques', s.extra]);
+  return rows;
+}
+const IP = (id, name, file, specs, extra = {}) => ({id, cat:'iphones', name, specs, cond:'consulta', price:null, tier:null, icon:'phone', word:'iPhone', photo:`assets/produtos/${file}.webp`, ficha:iphoneFicha(file, specs), ...extra});
+
+// ===== ACESSORIOS (produtos cadastrados na loja) =====
+// Ficha montada com o nome do fornecedor e o texto legivel na embalagem. Conferir cor/variacao com o estoque.
+// photo:null = "Foto em breve" (itens cuja foto do fornecedor mostrava marca de terceiros: trocar por foto propria do produto).
+const SUBS = [['carregadores','Carregadores e cabos','charger'],['audio','Fones e áudio','audio'],['informatica','Informática','pc'],['carro','Para o carro','car'],['smartwatch','Smartwatch','watch'],['utilidades','Utilidades','box']];
+const AC = (id, sub, name, file, specs, ficha) => ({id, cat:'acessorios', sub, name, specs, cond:'consulta', price:null, tier:null, icon:'box', photo: file ? `assets/acessorios/${file}.webp` : null, ficha});
+// ===== XIAOMI (Redmi e POCO) =====
+// Armazenamento/RAM conforme a tabela do fornecedor. Fotos oficiais de referencia: a cor pode diferir do estoque
+// e a foto mostra a versao 4G (POCO X8 Pro: 5G) - confirmar a variante vendida.
+const XM = (id, name, file, line, rom, ram) => ({id, cat:'xiaomi', name, specs:`${rom} · ${ram} RAM`, cond:'consulta', price:null, tier:null, icon:'phone', word:line.split(' ')[0], photo:`assets/xiaomi/${file}.webp`,
+  ficha:[['Marca','Xiaomi'],['Linha',line],['Armazenamento',rom],['Memória RAM',ram],['Demais especificações','Ficha completa com a equipe pelo WhatsApp']]});
+const XIAOMI = [
+  XM(201,'POCO X8 Pro','poco-x8-pro','POCO X','256 GB','8 GB'),
+  XM(202,'Redmi Note 15 Pro','redmi-note-15-pro','Redmi Note','256 GB','8 GB'),
+  XM(203,'Redmi Note 15','redmi-note-15','Redmi Note','256 GB','8 GB'),
+  XM(204,'Redmi Note 14 Pro','redmi-note-14-pro','Redmi Note','256 GB','8 GB'),
+  XM(205,'Redmi Note 14','redmi-note-14','Redmi Note','128 GB','6 GB'),
+  XM(206,'Redmi 15','redmi-15','Redmi','256 GB','6 GB'),
+  XM(207,'Redmi 15C','redmi-15c','Redmi','256 GB','8 GB'),
+  XM(208,'Redmi 14C','redmi-14c','Redmi','256 GB','8 GB'),
+  XM(209,'POCO C85','poco-c85','POCO C','256 GB','8 GB'),
+  XM(210,'POCO C71','poco-c71','POCO C','128 GB','4 GB'),
 ];
-const categories = [['todos','Todos'],['iphones','iPhones'],['android','Android'],['notebooks','Notebooks'],['acessorios','Acessórios'],['eletronicos','Eletrônicos'],['smartwatches','Smartwatches']];
+const ACESSORIOS = [
+  AC(101,'carregadores','Cabo USB-C para Lightning 1 m', 'cabo-usbc-lightning-1m', 'USB-C / Lightning · 1 m', [['Tipo','Cabo de carga e dados'],['Conectores','USB-C para Lightning'],['Comprimento','1 metro'],['Compatível com','iPhones com conector Lightning (até a linha 14)'],['Cor','Branco']]),
+  AC(102,'carregadores','Cabo USB-C para USB-C 1 m', 'cabo-usbc-usbc-1m', 'USB-C / USB-C · 1 m', [['Tipo','Cabo de carga e dados'],['Conectores','USB-C nas duas pontas'],['Comprimento','1 metro'],['Acabamento','Trançado'],['Compatível com','iPhone 15 ou mais novo, iPad, Mac e celulares com USB-C']]),
+  AC(104,'carregadores','Carregador 120W USB', 'carregador-120w-usb', '120 W · cabo USB-C', [['Tipo','Carregador de tomada'],['Potência','120 W (em aparelhos compatíveis)'],['Saída','USB-A'],['Cabo incluso','USB-A para USB-C'],['Plugue','2 pinos'],['Cor','Branco']]),
+  AC(106,'carregadores','Carregador USB-C 50W com cabo', null, '50 W · USB-A e USB-C', [['Tipo','Carregador de tomada'],['Potência','50 W'],['Saídas','USB-A e USB-C'],['Cabo incluso','USB-C para USB-C']]),
+  AC(107,'carregadores','Carregador 20W Kaidi KD-108C', 'carregador-20w-kaidi-kd108c', 'Turbo PD 20 W · USB-C', [['Marca','Kaidi'],['Modelo','KD-108C'],['Potência','20 W (Turbo PD)'],['Saída','USB-C'],['Cabo incluso','USB-C para USB-C, 1 m'],['Certificação','Selo Anatel na embalagem']]),
+  AC(109,'carregadores','Kit carregador 25W USB-C/Lightning CA456', 'kit-carregador-ca456-lightning', '25 W · cabo Lightning 1 m', [['Linha','α Premium'],['Modelo','CA456'],['Potência','25 W (Turbo)'],['Saídas','USB-C e USB-A'],['Cabo incluso','USB-C para Lightning, 1 m'],['Certificação','Selo Anatel na embalagem']]),
+  AC(115,'carregadores','Kit carregador 25W USB-C/USB-C CA455', 'kit-carregador-ca455-usbc', '25 W · cabo USB-C 1 m', [['Linha','α Premium'],['Modelo','CA455'],['Potência','25 W (Turbo)'],['Saídas','USB-C e USB-A'],['Cabo incluso','USB-C para USB-C, 1 m'],['Certificação','Selo Anatel na embalagem']]),
+  AC(112,'carregadores','Kit carregador 4,1A 2 USB CA283', 'carregador-4-1a-ca283', '4,1 A · 2 saídas USB', [['Linha','α Gold'],['Modelo','CA283 (cadastro: CAB283)'],['Corrente','4,1 A'],['Saídas','2 USB-A'],['Cabo incluso','USB-A para USB-C'],['Certificação','Selo Anatel na embalagem']]),
+  AC(129,'carregadores','Carregador 20W Kaidi KD-108A para iPhone', 'carregador-20w-kaidi-kd108a', 'Turbo PD 20 W · cabo Lightning', [['Marca','Kaidi'],['Modelo','KD-108A'],['Potência','20 W (Turbo PD)'],['Saída','USB-C'],['Cabo incluso','USB-C para Lightning, 1 m'],['Certificação','Selo Anatel na embalagem']]),
+  AC(111,'carregadores','Power bank 10.000 mAh BTE17', 'powerbank-10000-bte17', '10.000 mAh · 3 cabos embutidos', [['Linha','α Gold Pro'],['Modelo','BTE-17'],['Capacidade','10.000 mAh'],['Cabos embutidos','USB-C, Lightning e V8 (micro-USB)'],['Saídas extras','2 USB-A']]),
+  AC(110,'audio','Fone com fio Lightning A707', 'fone-fio-lightning-a707', 'Lightning · com microfone', [['Modelo','A707'],['Conector','Lightning'],['Estilo','Sem borrachinha'],['Recursos','Microfone e controle no cabo'],['Compatível com','iPhones com conector Lightning']]),
+  AC(126,'audio','Fone com fio USB-C Hmaston RB02', 'fone-usbc-hmaston-rb02', 'USB-C · com microfone', [['Marca','Hmaston'],['Modelo','RB02'],['Conector','USB-C'],['Recursos','Microfone e controle no cabo'],['Áudio','Isolamento de ruído (conforme embalagem)']]),
+  AC(123,'audio','Headset gamer P2 KA-903', 'headset-gamer-ka903', 'P2 3,5 mm · LED · microfone', [['Marca','Kapbom'],['Modelo','KA-903'],['Conector','P2 3,5 mm'],['Cabo','1,2 m, com controle de volume'],['Recursos','Microfone e iluminação LED']]),
+  AC(114,'audio','Fone sem fio com estojo de carregamento por indução', 'fone-sem-fio-estojo-inducao', 'Bluetooth · estojo por indução', [['Conexão','Bluetooth'],['Estojo','Carregamento sem fio por indução'],['Estilo','Sem borrachinha']]),
+  AC(116,'audio','Fone sem fio in-ear com estojo', 'fone-sem-fio-in-ear', 'Bluetooth · pontas de silicone', [['Conexão','Bluetooth'],['Estilo','In-ear, com pontas de silicone'],['Estojo','Estojo de carregamento']]),
+  AC(117,'audio','Caixa de som Bluetooth compacta IP67', null, 'Bluetooth 5.3 · IP67', [['Conexão','Bluetooth 5.3'],['Proteção','IP67 contra água e poeira'],['Autonomia','Até 7 horas (conforme embalagem)'],['Design','Compacta, com alça'],['Cores','Várias opções']]),
+  AC(125,'audio','Caixa de som portátil Boom Box 25 cm', null, 'Portátil · 25 cm', [['Tamanho','Cerca de 25 cm'],['Design','Portátil, com alça'],['Cores','Preto, azul e vermelho']]),
+  AC(103,'informatica','Mouse pad com apoio em gel B-Max', 'mousepad-gel-bmax-bm751', 'Apoio de pulso em gel', [['Marca','B-Max'],['Modelo','BM-751'],['Apoio','Pulso em gel'],['Superfície','Revestida de tecido'],['Design','Ergonômico']]),
+  AC(118,'informatica','Mouse sem fio recarregável LEY-180', 'mouse-sem-fio-ley180', 'Sem fio · LED · recarregável', [['Marca','Lehmox'],['Modelo','LEY-180'],['Conexão','Sem fio 2.4 GHz (receptor USB) e Bluetooth'],['Alcance','Até 10 m'],['Bateria','Recarregável, cabo USB incluso'],['Cores','Preto ou branco, com LED']]),
+  AC(124,'informatica','Mouse óptico com fio LEY-1504', 'mouse-fio-ley1504', 'USB · óptico', [['Marca','Lehmox'],['Modelo','LEY-1504'],['Conexão','USB com fio'],['Sensor','Óptico'],['Compatível com','PC, Mac e notebook']]),
+  AC(121,'informatica','Kit teclado e mouse USB RGB LEY-2274', 'kit-teclado-mouse-rgb-ley2274', 'Com fio · iluminação RGB', [['Marca','Lehmox'],['Modelo','LEY-2274'],['Conexão','USB com fio'],['Iluminação','RGB'],['Itens','Teclado e mouse']]),
+  AC(122,'informatica','Kit teclado e mouse sem fio LEY-176', 'kit-teclado-mouse-sem-fio-ley176', 'Sem fio 2.4 GHz', [['Marca','Lehmox'],['Modelo','LEY-176'],['Conexão','Sem fio 2.4 GHz (receptor USB)'],['Itens','Teclado e mouse'],['Cor','Preto']]),
+  AC(108,'carro','Carregador veicular com display KA-C219', 'carregador-veicular-ka-c219', '12–24 V · cabos retráteis', [['Marca','Kapbom'],['Modelo','KA-C219'],['Entrada','12 a 24 V (acendedor do carro)'],['Saídas','USB-A e USB-C (5 V / 2,4 A)'],['Cabos retráteis','USB-C e Lightning, até 70 cm'],['Recursos','Display digital'],['Material','ABS + PC']]),
+  AC(113,'carro','Carregador veicular 4,1A 2 USB Hmaston CB07', 'carregador-veicular-cb07-hmaston', '4,1 A · 2 saídas USB', [['Marca','Hmaston'],['Modelo','CB07'],['Corrente','4,1 A'],['Saídas','2 USB-A'],['Certificação','Selo Anatel na embalagem']]),
+  AC(127,'carro','Suporte veicular universal Hmaston CJ72', 'suporte-veicular-cj72', 'Painel ou vidro · gira 360°', [['Marca','Hmaston'],['Modelo','CJ72'],['Fixação','Ventosa, no painel ou para-brisa'],['Ajuste','Rotação de 360°'],['Compatível com','Celulares em geral']]),
+  AC(105,'smartwatch','Smartwatch W69 A10', 'smartwatch-w69-a10', 'Tela 2,0" · 7 pulseiras', [['Modelo','W69 A10'],['Caixa','49 mm'],['Tela','2,0"'],['Bateria','180 mAh'],['Recursos','Chamadas e música via Bluetooth, notificações, passos e sono'],['Acompanha','7 pulseiras e carregador magnético']]),
+  AC(119,'utilidades','Pilha AAA com 60 unidades CELL-88004', 'pilha-aaa-cell88004', 'AAA 1,5 V · 60 unidades', [['Marca','Inova Prime'],['Código','CELL-88004'],['Tamanho','AAA (palito)'],['Tensão','1,5 V'],['Tipo','Zinco-carbono'],['Quantidade','60 unidades']]),
+  AC(120,'utilidades','Pilha AA com 60 unidades CELL-88003', 'pilha-aa-cell88003', 'AA 1,5 V · 60 unidades', [['Marca','Inova Prime'],['Código','CELL-88003'],['Tamanho','AA (pequena)'],['Tensão','1,5 V'],['Tipo','Heavy Duty'],['Quantidade','60 unidades']]),
+  AC(128,'utilidades','Taça e copo térmico 2 em 1', 'taca-copo-termico-2em1', 'Aço inox · haste removível', [['Material','Aço inoxidável'],['Uso','Taça com haste removível, vira copo'],['Cores','Várias opções']]),
+];
+const products = [
+  IP(13, 'iPhone 18 Pro Max', 'iphone-18-pro-max', '256GB a 2TB', {featured:true}),
+  IP(14, 'iPhone 18 Pro', 'iphone-18-pro', '256GB a 2TB', {featured:true}),
+  IP(15, 'iPhone Duo', 'iphone-duo', 'Consulte as capacidades'),
+  IP(16, 'iPhone 17 Pro Max', 'iphone-17-pro-max', '256GB a 2TB', {featured:true}),
+  IP(17, 'iPhone 17 Pro', 'iphone-17-pro', '256GB a 1TB'),
+  IP(18, 'iPhone Air', 'iphone-air', '256GB a 1TB'),
+  IP(19, 'iPhone 17', 'iphone-17', '256GB ou 512GB'),
+  IP(20, 'iPhone 17e', 'iphone-17e', 'Consulte as capacidades'),
+  IP(21, 'iPhone 16 Pro Max', 'iphone-16-pro-max', '256GB a 1TB'),
+  IP(22, 'iPhone 16 Pro', 'iphone-16-pro', '128GB a 1TB'),
+  IP(23, 'iPhone 16 Plus', 'iphone-16-plus', '128GB a 512GB'),
+  IP(24, 'iPhone 16', 'iphone-16', '128GB a 512GB'),
+  IP(25, 'iPhone 16e', 'iphone-16e', '128GB a 512GB'),
+  IP(26, 'iPhone 15 Pro Max', 'iphone-15-pro-max', '256GB a 1TB'),
+  IP(1, 'iPhone 15 Pro', 'iphone-15-pro', '128GB a 1TB', {featured:true}),
+  IP(27, 'iPhone 15 Plus', 'iphone-15-plus', '128GB a 512GB'),
+  IP(28, 'iPhone 15', 'iphone-15', '128GB a 512GB'),
+  IP(29, 'iPhone 14 Pro Max', 'iphone-14-pro-max', '128GB a 1TB'),
+  IP(30, 'iPhone 14 Pro', 'iphone-14-pro', '128GB a 1TB'),
+  IP(31, 'iPhone 14 Plus', 'iphone-14-plus', '128GB a 512GB'),
+  IP(2, 'iPhone 14', 'iphone-14', '128GB a 512GB', {featured:true}),
+  IP(32, 'iPhone 13 Pro Max', 'iphone-13-pro-max', '128GB a 1TB'),
+  IP(33, 'iPhone 13 Pro', 'iphone-13-pro', '128GB a 1TB'),
+  IP(3, 'iPhone 13', 'iphone-13', '128GB a 512GB'),
+  IP(34, 'iPhone 13 mini', 'iphone-13-mini', '128GB a 512GB'),
+  IP(35, 'iPhone 12', 'iphone-12', '64GB a 256GB'),
+  IP(36, 'iPhone 12 mini', 'iphone-12-mini', '64GB a 256GB'),
+  IP(4, 'iPhone SE (3ª ger.)', 'iphone-se-3a-geracao', '64GB a 256GB'),
+  ...XIAOMI,
+  ...ACESSORIOS,
+];
+
+// ---- Desenho dos aparelhos (SVG gerado a partir dos dados, sem imagens externas) ----
+function lensSVG(x, y, r, edge){
+  return `<circle cx="${x}" cy="${y}" r="${r+3}" fill="${edge}"/><circle cx="${x}" cy="${y}" r="${r}" fill="#0A0B0E"/><circle cx="${x}" cy="${y}" r="${(r*.56).toFixed(1)}" fill="#18263A"/><circle cx="${(x-r*.3).toFixed(1)}" cy="${(y-r*.3).toFixed(1)}" r="${(r*.18).toFixed(1)}" fill="#fff" opacity=".45"/>`;
+}
+function phoneSVG(p, a, b, g){
+  const L = p.lenses ?? 2;
+  let cam = '';
+  if (p.layout === 'vertical') {
+    cam = [[46,48],[46,88],[46,128]].slice(0, Math.max(L,1)).map(([x,y]) => lensSVG(x, y, 15, b)).join('') + `<circle cx="80" cy="48" r="5" fill="#EDE5CF" opacity=".85"/>`;
+  } else if (L === 0) {
+    cam = `<rect x="20" y="20" width="86" height="86" rx="24" fill="#0B0C0F"/><rect x="20" y="20" width="86" height="86" rx="24" fill="none" stroke="#fff" stroke-opacity=".12"/>`;
+  } else {
+    const pos = L === 1 ? [[46,46]] : L === 2 ? [[44,44],[44,82]] : [[43,43],[43,83],[81,63]];
+    const flash = L === 3 ? [82,31] : [82,44];
+    cam = `<rect x="20" y="20" width="86" height="86" rx="24" fill="${b}" fill-opacity=".55" stroke="#fff" stroke-opacity=".2"/>` + pos.map(([x,y]) => lensSVG(x, y, 14, b)).join('') + `<circle cx="${flash[0]}" cy="${flash[1]}" r="5" fill="#EDE5CF" opacity=".85"/>`;
+  }
+  return `<svg viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="${g}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+<linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="${g}c"><rect x="8" y="6" width="184" height="388" rx="32"/></clipPath></defs>
+<rect x="2" y="108" width="5" height="26" rx="2" fill="${b}"/><rect x="2" y="146" width="5" height="44" rx="2" fill="${b}"/><rect x="193" y="128" width="5" height="62" rx="2" fill="${b}"/>
+<rect x="5" y="3" width="190" height="394" rx="35" fill="${b}"/>
+<rect x="8" y="6" width="184" height="388" rx="32" fill="url(#${g}a)"/>
+<g clip-path="url(#${g}c)"><path d="M-20 260 L220 80 L220 150 L-20 330Z" fill="url(#${g}s)"/></g>
+<rect x="8.5" y="6.5" width="183" height="387" rx="31.5" fill="none" stroke="#fff" stroke-opacity=".2"/>${cam}</svg>`;
+}
+function laptopSVG(a, b, g){
+  return `<svg viewBox="0 0 400 262" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="${g}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+<linearGradient id="${g}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#240B14"/><stop offset=".55" stop-color="#501B2C"/><stop offset="1" stop-color="#8A5A2C"/></linearGradient></defs>
+<rect x="44" y="6" width="312" height="216" rx="14" fill="${b}"/>
+<rect x="48" y="10" width="304" height="208" rx="11" fill="#0B0C0F"/>
+<rect x="58" y="20" width="284" height="188" rx="4" fill="url(#${g}t)"/>
+<path transform="translate(176 92) scale(2)" d="M3 15.5h18l1.3-9.3-5 3.4L12 3l-5.3 6.6-5-3.4L3 15.5Z" fill="#D4A547"/>
+<path d="M58 20 H200 L118 208 H58Z" fill="#fff" opacity=".05"/>
+<path d="M6 226 H394 L382 248 Q379 256 370 256 H30 Q21 256 18 248Z" fill="url(#${g}a)"/>
+<rect x="6" y="220" width="388" height="9" rx="3" fill="${a}"/>
+<path d="M168 224 h64 v3 q0 4 -4 4 h-56 q-4 0 -4 -4z" fill="${b}" opacity=".7"/></svg>`;
+}
+function budsSVG(a, b, g){
+  return `<svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="${g}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+<clipPath id="${g}c"><rect x="24" y="30" width="192" height="160" rx="66"/></clipPath></defs>
+<rect x="24" y="30" width="192" height="160" rx="66" fill="url(#${g}a)"/>
+<g clip-path="url(#${g}c)"><path d="M20 84 H220" stroke="${b}" stroke-width="3"/><ellipse cx="86" cy="56" rx="54" ry="14" fill="#fff" opacity=".6"/><rect x="20" y="150" width="200" height="50" fill="#000" opacity=".06"/></g>
+<rect x="24.5" y="30.5" width="191" height="159" rx="65.5" fill="none" stroke="#000" stroke-opacity=".1"/>
+<circle cx="120" cy="122" r="4" fill="#3FBF6A"/></svg>`;
+}
+function chargerSVG(a, b, g){
+  return `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="${g}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+<path d="M120 168 C120 202 156 210 196 226" fill="none" stroke="${b}" stroke-width="12" stroke-linecap="round"/>
+<circle cx="120" cy="102" r="76" fill="${b}"/><circle cx="120" cy="100" r="72" fill="url(#${g}a)"/>
+<circle cx="120" cy="100" r="50" fill="none" stroke="${b}" stroke-width="3" opacity=".7"/>
+<ellipse cx="98" cy="62" rx="34" ry="12" fill="#fff" opacity=".55" transform="rotate(-20 98 62)"/></svg>`;
+}
+function deviceSVG(p, uid){
+  const [a, b] = p.tint || ['#4A4D55','#1E2025'];
+  const g = 'dv' + uid;
+  if (p.icon === 'laptop') return laptopSVG(a, b, g);
+  if (p.icon === 'buds') return budsSVG(a, b, g);
+  if (p.icon === 'charger') return chargerSVG(a, b, g);
+  return phoneSVG(p, a, b, g);
+}
+const categories = [['todos','Todos'],['iphones','iPhones'],['xiaomi','Xiaomi'],['acessorios','Acessórios']];
+// Desenho usado quando o acessorio ainda nao tem foto propria
+const SUB_ICON = {
+  charger:'<path d="M9 3v4M15 3v4"/><rect x="6" y="7" width="12" height="8" rx="2"/><path d="M12 15v3a3 3 0 0 0 3 3h2"/>',
+  audio:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  pc:'<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  car:'<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
+  watch:'<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1.5 1.5"/>',
+  box:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/>',
+};
+function soonSVG(p){
+  const sub = SUBS.find(s => s[0] === p.sub), icon = SUB_ICON[sub ? sub[2] : 'box'];
+  return `<svg viewBox="0 0 160 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<g transform="translate(56 18) scale(2)" fill="none" stroke="#D4A547" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
+<text x="80" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5" fill="#E8DCDF">FOTO EM BREVE</text></svg>`;
+}
 const condicoes = [['todas','Todas'],['novo','Novo'],['seminovo','Seminovo']];
 const precos = [['todas','Todas'],['baixa','Até R$ 3.000'],['media','R$ 3.000 a 6.000'],['alta','Acima de R$ 6.000']];
-const state = {cat:'todos', cond:'todas', preco:'todas', q:''};
-const fmtPrice = (p) => 'R$ ' + p.toLocaleString('pt-BR');
+const PAGE = 12;
+const state = {cat:'todos', sub:'todos', cond:'todas', preco:'todas', q:'', limit:PAGE};
+const fmtPrice = (p) => p == null ? 'Sob consulta' : 'R$ ' + p.toLocaleString('pt-BR');
+
+const interestMsg = (p) => p.price == null
+  ? `Olá! Quero saber preço e disponibilidade do ${p.name}.`
+  : `Olá! Tenho interesse no ${p.name} (${p.specs}). Ainda está disponível?`;
+const condLabel = (p) => ({novo:'Novo', seminovo:'Seminovo'})[p.cond] || 'Consulte';
+const isAcc = (p) => p.cat === 'acessorios';
+const deviceVisual = (p, uid) => p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async">` : isAcc(p) ? soonSVG(p) : deviceSVG(p, uid);
+// photo = recorte sem fundo (iPhones) · pic = foto com fundo/embalagem (acessorios) · soon = sem foto ainda
+const deviceKind = (p) => isAcc(p) ? (p.photo ? 'pic' : 'soon') : (p.photo ? 'photo' : p.icon);
 
 function cardHTML(p){
-  const thumb = p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:8px">` : ICONS[p.icon];
-  const msg = `Olá! Tenho interesse no ${p.name} (${p.specs}). Ainda está disponível?`;
   return `<article class="card">
-    <div class="thumb"><span class="tag ${p.cond}">${p.cond === 'novo' ? 'Novo' : 'Seminovo'}</span>${thumb}</div>
-    <h3>${esc(p.name)}</h3>
+    <button type="button" class="thumb${deviceKind(p) === 'pic' ? ' light' : ''}" data-open="${p.id}" aria-label="Ver detalhes do ${esc(p.name)}"><span class="tag ${p.cond}">${condLabel(p)}</span><div class="thumb-dev" data-kind="${deviceKind(p)}">${deviceVisual(p, 'c' + p.id)}</div><span class="thumb-hint" aria-hidden="true">Ver detalhes</span></button>
+    <h3><button type="button" class="card-title" data-open="${p.id}">${esc(p.name)}</button></h3>
     <p class="specs">${esc(p.specs)}</p>
-    <p class="price">${fmtPrice(p.price)}</p>
-    <a class="btn btn-wa" href="${waLink(msg)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+    <p class="price${p.price == null ? ' consulta' : ''}">${fmtPrice(p.price)}</p>
+    <p class="pay">${p.price == null ? 'Preço e condição pelo WhatsApp' : 'Pix, cartão ou parcelado'}</p>
+    <a class="btn btn-wa" href="${waLink(interestMsg(p))}" target="_blank" rel="noopener">${p.price == null ? 'Consultar no WhatsApp' : 'Chamar no WhatsApp'}</a>
   </article>`;
 }
 function optHTML(type, list){
   return list.map(([id,label]) => {
-    const n = type==='cat' ? (id==='todos' ? products.length : products.filter(p=>p.cat===id).length) : null;
+    const n = type==='sub' ? (id==='todos' ? products.filter(isAcc).length : products.filter(p=>p.sub===id).length) : null;
     return `<button type="button" class="opt" data-type="${type}" data-val="${id}" aria-pressed="${state[type]===id}"><span>${label}</span>${n!==null?`<span class="n">${n}</span>`:''}</button>`;
   }).join('');
 }
 function renderFilters(){
-  document.getElementById('filterCategory').innerHTML = optHTML('cat', categories);
+  // abas: Todos / iPhones / Acessorios (aba sem produto fica oculta)
+  document.getElementById('catTabs').innerHTML = categories.filter(([id]) => id === 'todos' || products.some(p => p.cat === id)).map(([id,label]) => {
+    const n = id === 'todos' ? products.length : products.filter(p => p.cat === id).length;
+    return `<button type="button" class="cat-tab" data-cat="${id}" aria-pressed="${state.cat===id}">${label}<span>${n}</span></button>`;
+  }).join('');
+  // "Tipo" so aparece na aba Acessorios
+  document.getElementById('filterSub').innerHTML = optHTML('sub', [['todos','Todos os tipos'], ...SUBS.filter(([id]) => products.some(p => p.sub === id)).map(([id,label]) => [id,label])]);
+  document.getElementById('filterSub').parentElement.hidden = state.cat !== 'acessorios';
   document.getElementById('filterCondicao').innerHTML = optHTML('cond', condicoes);
   document.getElementById('filterPreco').innerHTML = optHTML('preco', precos);
+  // sem nenhum produto com condicao/preco definidos, esses filtros so mostrariam lista vazia: ficam ocultos
+  document.getElementById('filterCondicao').parentElement.hidden = !products.some(p => p.cond === 'novo' || p.cond === 'seminovo');
+  document.getElementById('filterPreco').parentElement.hidden = !products.some(p => p.tier);
+  // sem nenhum filtro visivel, a coluna lateral some e a grade ocupa a largura toda
+  const side = document.querySelector('.filters');
+  side.hidden = [...side.querySelectorAll('.fg')].every(fg => fg.hidden);
+  document.querySelector('.shell').classList.toggle('no-side', side.hidden);
 }
 function renderGrid(){
   const grid = document.getElementById('productGrid'), empty = document.getElementById('emptyState');
   const q = norm(state.q.trim());
   const list = products.filter(p =>
     (state.cat==='todos' || p.cat===state.cat) &&
+    (state.cat!=='acessorios' || state.sub==='todos' || p.sub===state.sub) &&
     (state.cond==='todas' || p.cond===state.cond) &&
     (state.preco==='todas' || p.tier===state.preco) &&
     (!q || norm(p.name + ' ' + p.specs).includes(q)));
-  grid.innerHTML = list.map(cardHTML).join('');
+  const shown = list.slice(0, state.limit);
+  grid.innerHTML = shown.map(cardHTML).join('');
   empty.style.display = list.length ? 'none' : 'block';
   document.getElementById('count').textContent = list.length + (list.length === 1 ? ' item' : ' itens');
+  const more = document.getElementById('moreBtn'), rest = list.length - shown.length;
+  more.hidden = rest <= 0;
+  more.textContent = `Mostrar mais ${Math.min(rest, PAGE)} de ${rest}`;
 }
 document.querySelector('.filters').addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
-  state[b.dataset.type] = b.dataset.val;
+  state[b.dataset.type] = b.dataset.val; state.limit = PAGE;
   renderFilters(); renderGrid();
   document.querySelector(`.opt[data-type="${b.dataset.type}"][data-val="${b.dataset.val}"]`)?.focus();
 });
-document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; renderGrid(); });
-document.getElementById('newArrivalsRail').innerHTML = products.filter(p => p.featured).map(cardHTML).join('');
+document.getElementById('catTabs').addEventListener('click', e => {
+  const b = e.target.closest('.cat-tab'); if (!b) return;
+  state.cat = b.dataset.cat; state.sub = 'todos'; state.limit = PAGE;
+  renderFilters(); renderGrid();
+  document.querySelector(`.cat-tab[data-cat="${state.cat}"]`)?.focus();
+});
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; state.limit = PAGE; renderGrid(); });
+document.getElementById('moreBtn').addEventListener('click', () => {
+  const before = state.limit; state.limit += PAGE; renderGrid();
+  // leva o foco para o primeiro card novo (teclado e leitor de tela)
+  document.querySelectorAll('#productGrid .card')[before]?.querySelector('a')?.focus({preventScroll:true});
+});
 renderFilters(); renderGrid();
+
+// ---- Janela de detalhes do produto ----
+const CAT_NAME = {iphones:'iPhone', xiaomi:'Xiaomi', android:'Android', notebooks:'Notebook', acessorios:'Acessório', eletronicos:'Eletrônico', smartwatches:'Smartwatch'};
+const pd = document.getElementById('pd');
+let pdUid = 0, pdOpener = null;
+function openProduct(id, opener){
+  const p = products.find(x => x.id === +id);
+  if (!p || typeof pd.showModal !== 'function') return;
+  const $ = (k) => document.getElementById(k);
+  const subName = isAcc(p) ? (SUBS.find(s => s[0] === p.sub) || [,'Acessório'])[1] : null;
+  $('pdCat').textContent = `${subName || CAT_NAME[p.cat] || 'Produto'} · ${p.cond === 'consulta' ? 'Duke Tech' : condLabel(p)}`;
+  $('pdName').textContent = p.name;
+  $('pdSpecs').textContent = p.specs;
+  const img = $('pdImg');
+  img.dataset.kind = deviceKind(p);
+  img.innerHTML = p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}, imagem ilustrativa" decoding="async">` : isAcc(p) ? soonSVG(p) : deviceSVG(p, 'pd' + (++pdUid));
+  $('pdInfo').innerHTML = p.ficha && p.ficha.length
+    ? p.ficha.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')
+    : `<div class="muted"><dt>Ficha técnica</dt><dd>Ficha completa deste modelo disponível com a equipe pelo WhatsApp.</dd></div>`;
+  $('pdNote').textContent = isAcc(p)
+    ? (p.photo ? 'Imagem ilustrativa. Cor e modelo confirmados no atendimento.' : 'Foto do produto em breve. Cor e modelo confirmados no atendimento.')
+    : 'Imagem ilustrativa do modelo. Cor, capacidade e condição confirmadas no atendimento.';
+  $('pdPrice').textContent = fmtPrice(p.price);
+  $('pdPay').textContent = p.price == null ? (isAcc(p) ? 'Preço e disponibilidade informados pelo WhatsApp.' : 'Preço, cores e condição informados pelo WhatsApp.') : 'Pix, cartão ou parcelado. Valor confirmado no WhatsApp.';
+  const wa = $('pdWa');
+  wa.href = waLink(interestMsg(p));
+  wa.textContent = p.price == null ? 'Consultar no WhatsApp' : 'Quero esse';
+  pdOpener = opener || document.activeElement;
+  pd.showModal();
+  document.documentElement.style.overflow = 'hidden';
+  $('pdClose').focus();
+}
+pd.addEventListener('close', () => {
+  document.documentElement.style.overflow = '';
+  if (pdOpener && document.contains(pdOpener)) pdOpener.focus({preventScroll:true});
+});
+document.getElementById('pdClose').addEventListener('click', () => pd.close());
+pd.addEventListener('click', e => { if (e.target === pd) pd.close(); }); // clique fora da caixa fecha
+document.getElementById('pdVisit').addEventListener('click', () => pd.close());
+document.getElementById('productGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open, b);
+});
+
+// ---- Vitrine Duke (destaques com efeito 3D) ----
+(function(){
+  const featured = products.filter(p => p.featured);
+  const $ = (id) => document.getElementById(id);
+  const section = $('novidades');
+  if (!featured.length) { section.hidden = true; return; }
+  const stage = $('scStage'), visual = $('scVisual'), tilt = $('scTilt'), thumbs = $('scThumbs');
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const pad = (n) => String(n).padStart(2, '0');
+  let index = 0, uid = 0, timer = null, swapT = null, hover = false, focus = false, visible = !('IntersectionObserver' in window);
+
+  thumbs.innerHTML = featured.map((p, i) => `<button type="button" class="sc-thumb" data-i="${i}" aria-pressed="false"><i aria-hidden="true">${deviceVisual(p, 't' + p.id)}</i>${esc(p.name)}</button>`).join('');
+  if (featured.length < 2) { $('scPrev').hidden = $('scNext').hidden = true; thumbs.hidden = true; }
+
+  function fill(p){
+    $('scWord').textContent = p.word || p.name.split(' ')[0];
+    $('scCond').textContent = (p.cond === 'consulta' ? 'Destaque' : condLabel(p)) + ' · Duke Tech';
+    $('scName').textContent = p.name;
+    $('scSpecs').textContent = p.specs;
+    $('scPrice').textContent = fmtPrice(p.price);
+    $('scChipLabel').textContent = (p.icon === 'phone' || p.icon === 'laptop') && p.lenses !== 0 ? 'Armazenamento' : 'Destaque';
+    $('scChip').textContent = p.specs.split('·')[0].trim();
+    const buy = $('scBuy');
+    buy.href = waLink(interestMsg(p));
+    buy.setAttribute('aria-label', `Quero o ${p.name}: chamar no WhatsApp`);
+    tilt.dataset.kind = deviceKind(p);
+    $('scDevice').innerHTML = deviceVisual(p, 'sc' + (++uid));
+    $('scCount').innerHTML = `<b>${pad(index + 1)}</b> / ${pad(featured.length)}`;
+    thumbs.querySelectorAll('.sc-thumb').forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+  }
+  function go(i, byUser){
+    index = (i + featured.length) % featured.length;
+    const p = featured[index];
+    if (byUser) { $('scStatus').textContent = `${p.name}, ${fmtPrice(p.price)}`; restart(); }
+    if (reduce) { fill(p); return; }
+    stage.classList.add('swap');
+    clearTimeout(swapT);
+    swapT = setTimeout(() => { fill(p); requestAnimationFrame(() => stage.classList.remove('swap')); }, 230);
+  }
+
+  // rotacao automatica: so roda com a secao visivel, sem mouse/foco nela e sem "reduzir movimento"
+  function sync(){
+    const run = !reduce && visible && !hover && !focus && !document.hidden && featured.length > 1;
+    if (run && !timer) timer = setInterval(() => go(index + 1, false), 6500);
+    if (!run && timer) { clearInterval(timer); timer = null; }
+  }
+  function restart(){ if (timer) { clearInterval(timer); timer = null; } sync(); }
+
+  $('scMore').addEventListener('click', e => openProduct(featured[index].id, e.currentTarget));
+  let lastSwipe = 0; // evita abrir a janela logo depois de um arraste no celular
+  visual.addEventListener('click', () => { if (Date.now() - lastSwipe > 400) openProduct(featured[index].id, $('scMore')); });
+  $('scPrev').addEventListener('click', () => go(index - 1, true));
+  $('scNext').addEventListener('click', () => go(index + 1, true));
+  thumbs.addEventListener('click', e => { const b = e.target.closest('.sc-thumb'); if (b) go(+b.dataset.i, true); });
+  section.addEventListener('mouseenter', () => { hover = true; sync(); });
+  section.addEventListener('mouseleave', () => { hover = false; sync(); });
+  section.addEventListener('focusin', () => { focus = true; sync(); });
+  section.addEventListener('focusout', e => { if (!section.contains(e.relatedTarget)) { focus = false; sync(); } });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; sync(); }, {threshold:.25}).observe(section);
+
+  // inclinacao 3D acompanhando o mouse (so em dispositivos com mouse)
+  if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    visual.addEventListener('pointermove', e => {
+      const r = visual.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      stage.classList.add('tracking');
+      tilt.style.setProperty('--ry', (x * 28).toFixed(2) + 'deg');
+      tilt.style.setProperty('--rx', (-y * 18).toFixed(2) + 'deg');
+    });
+    visual.addEventListener('pointerleave', () => {
+      stage.classList.remove('tracking');
+      tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg');
+    });
+  }
+
+  // arrastar para os lados no celular troca o produto
+  let startX = null, startY = null;
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { startX = e.clientX; startY = e.clientY; } });
+  stage.addEventListener('pointerup', e => {
+    if (startX === null) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY; startX = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { lastSwipe = Date.now(); go(index + (dx < 0 ? 1 : -1), true); }
+  });
+  stage.addEventListener('pointercancel', () => { startX = null; });
+
+  fill(featured[0]);
+  sync();
+})();
+
+// ---- Duke Care: celular em camadas abrindo e fechando ----
+// Ciclo de 11 s: fechado 1,4 s -> abre (tela primeiro) -> pausa aberto -> fecha (tela por ultimo) -> fechado.
+// Deslocamentos em % do proprio canvas da camada (data-closed / data-open), na mesma direcao da perspectiva.
+(function(){
+  const stage = document.getElementById('careStage'); if (!stage) return;
+  const parts = [...stage.querySelectorAll('.care-part')];
+  const xy = (s) => s.split(',').map(Number);
+  const tf = ([x, y]) => `translate(${x}%, ${y}%)`;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // movimento reduzido ou navegador antigo: mostra o celular aberto, parado
+  const closedImg = document.getElementById('careClosed'), layers = document.getElementById('careLayers');
+  if (reduce || typeof Element.prototype.animate !== 'function') {
+    parts.forEach(p => { p.style.transform = tf(xy(p.dataset[reduce ? 'open' : 'closed'])); if (reduce && p.dataset.src) p.src = p.dataset.src; });
+    if (reduce) { closedImg.style.opacity = '0'; layers.style.opacity = '1'; }
+    return;
+  }
+  parts.forEach(p => p.style.transform = tf(xy(p.dataset.closed)));
+  const T = 11000, HOLD_START = 1400, MOVE = 2400, STAGGER = 120, CLOSE_START = 6500;
+  const ease = 'cubic-bezier(.45,0,.2,1)';
+  const n = parts.length;
+  let anims = [];
+  function build(){
+    anims = parts.map((p, i) => {
+      const order = n - 1 - i; // tela (ultima no DOM) abre primeiro e fecha por ultimo
+      const o1 = (HOLD_START + order * STAGGER) / T, o2 = o1 + MOVE / T;
+      const c1 = (CLOSE_START + i * STAGGER) / T, c2 = c1 + MOVE / T;
+      const closed = tf(xy(p.dataset.closed)), open = tf(xy(p.dataset.open));
+      return p.animate([
+        {transform: closed, offset: 0},
+        {transform: closed, offset: o1, easing: ease},
+        {transform: open, offset: o2},
+        {transform: open, offset: c1, easing: ease},
+        {transform: closed, offset: c2},
+        {transform: closed, offset: 1},
+      ], {duration: T, iterations: Infinity});
+    });
+    // foto do aparelho montado: some quando a tela comeca a sair e volta assim que ela termina de encaixar
+    // e as camadas fazem o inverso (assim a pilha, mais grossa que a foto, nunca aparece com o celular fechado)
+    const screenBack = (CLOSE_START + (n - 1) * STAGGER + MOVE) / T;
+    // sem as duas meio transparentes ao mesmo tempo: quem fica embaixo esta sempre 100% opaco durante a troca
+    const a0 = (HOLD_START - 80) / T, a1 = (HOLD_START + 20) / T, a2 = (HOLD_START + 340) / T;   // abrir
+    const b0 = screenBack, b1 = screenBack + 300 / T, b2 = Math.min(screenBack + 400 / T, 1);      // fechar
+    anims.push(closedImg.animate([
+      {opacity: 1, offset: 0}, {opacity: 1, offset: a1}, {opacity: 0, offset: a2},
+      {opacity: 0, offset: b0}, {opacity: 1, offset: b1}, {opacity: 1, offset: 1},
+    ], {duration: T, iterations: Infinity}));
+    anims.push(layers.animate([
+      {opacity: 0, offset: 0}, {opacity: 0, offset: a0}, {opacity: 1, offset: a1},
+      {opacity: 1, offset: b1}, {opacity: 0, offset: b2}, {opacity: 0, offset: 1},
+    ], {duration: T, iterations: Infinity}));
+  }
+  let visible = false, ready = false;
+  const sync = () => anims.forEach(a => (visible && !document.hidden) ? a.play() : a.pause());
+  // so comeca quando as 7 imagens estiverem carregadas (evita peca "aparecendo" no meio do movimento)
+  const start = () => { if (ready) return; ready = true; build(); sync(); };
+  // carrega as camadas (data-src) e espera o evento load; sem decode() e sem loading="lazy", que falham no Safari do iPhone
+  const whenLoaded = (img) => new Promise(res => {
+    if (img.complete && img.naturalWidth) return res();
+    img.addEventListener('load', res, {once: true});
+    img.addEventListener('error', res, {once: true});
+  });
+  const loadAll = () => {
+    parts.forEach(p => { if (!p.getAttribute('src') && p.dataset.src) p.src = p.dataset.src; });
+    const timeout = new Promise(res => setTimeout(res, 6000)); // garantia: nunca fica parado esperando
+    Promise.race([Promise.all([...parts, closedImg].map(whenLoaded)), timeout]).then(start);
+  };
+  if ('IntersectionObserver' in window) {
+    let requested = false;
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible && !requested) { requested = true; loadAll(); }
+      sync();
+    }, {rootMargin: '200px 0px'}).observe(stage);
+  } else { visible = true; loadAll(); }
+  document.addEventListener('visibilitychange', sync);
+})();
 
 // ---- Demonstracao do sistema de gestao (abas) ----
 const demoTabs = [...document.querySelectorAll('.demo-tab')];
@@ -967,15 +1717,9 @@ demoTabs.forEach((t, i) => {
   });
 });
 
-// ---- Formulario de contato (abre o WhatsApp com a mensagem pronta) ----
-const tel = document.getElementById('cf-tel');
-tel.addEventListener('input', () => {
-  const d = tel.value.replace(/\D/g, '').slice(0, 11);
-  tel.value = d.length <= 2 ? d : d.length <= 6 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d.length <= 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
-});
-// Contatos do site: gravados no Supabase pela funcao submit_site_lead (aparecem em Contatos do site, no painel).
+// ---- Formulario de contato ----
+// Grava no Supabase pela funcao submit_site_lead (aparece em "Contatos do site", no painel).
 // A chave 'anon' e publica por natureza; a protecao esta no banco (o site so consegue chamar essa funcao).
-// Migration 20260919120000_create_site_leads.sql ja aplicada no projeto.
 const SUPABASE_URL = 'https://xhyfzgxpouyeroaedeco.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhoeWZ6Z3hwb3V5ZXJvYWVkZWNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NzIxNjQsImV4cCI6MjEwNDU0ODE2NH0.Zwi_KSzKXwUmzoQvxOaTiMvLnZ_WjV0_BlSAyaKguDQ';
 async function saveLead(d){
@@ -988,22 +1732,67 @@ async function saveLead(d){
     return r.ok;
   } catch { return false; } finally { clearTimeout(timer); }
 }
-function showStatus(text, linkText, href){
-  const el = document.getElementById('cf-status'); el.textContent = text + ' ';
-  if (href) { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = linkText; el.appendChild(a); }
-}
-document.getElementById('contactForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const f = e.target, erro = document.getElementById('cf-erro'), btn = document.getElementById('cf-send');
-  const d = { nome:f.nome.value.trim(), tel:f.tel.value.trim(), assunto:f.assunto.value, msg:f.msg.value.trim(), website:f.website.value };
-  if (!d.nome || d.tel.replace(/\D/g, '').length < 10 || !d.msg) { erro.textContent = 'Informe seu nome, um telefone com DDD e a mensagem.'; (!d.nome ? f.nome : d.tel.replace(/\D/g, '').length < 10 ? f.tel : f.msg).focus(); return; }
-  erro.textContent = ''; showStatus('Enviando…'); btn.disabled = true;
-  const ok = await saveLead(d);
-  btn.disabled = false;
-  const wa = waLink([`Olá! Meu nome é ${d.nome}.`, `Assunto: ${d.assunto}.`, d.msg, `Telefone: ${d.tel}`].join('\n'));
-  if (ok) { showStatus('Mensagem enviada. A equipe da Duke Tech vai responder pelo WhatsApp.', 'Prefere falar agora?', wa); f.msg.value = ''; }
-  else showStatus('Não conseguimos enviar agora.', 'Continue pelo WhatsApp', wa);
-});
+(function(){
+  const form = document.getElementById('contactForm'); if (!form) return;
+  const $ = (id) => document.getElementById(id);
+  const tel = $('cf-tel'), assunto = $('cf-assunto'), btn = $('cf-send'), status = $('cf-status');
+  // mascara do telefone
+  tel.addEventListener('input', () => {
+    const d = tel.value.replace(/\D/g, '').slice(0, 11);
+    tel.value = d.length <= 2 ? d : d.length <= 6 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d.length <= 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  });
+  // preenche o assunto quando a pessoa chega ao contato a partir de um botao de servico (ou por ?assunto=)
+  const BY_SECTION = { solucoes:'Duke Solutions (software sob medida)', assistencia:'Duke Care (assistência técnica)', produtos:'Comprar um aparelho ou acessório', novidades:'Comprar um aparelho ou acessório' };
+  const setAssunto = (v) => { if (v && [...assunto.options].some(o => o.value === v)) { assunto.value = v; clearErr(assunto); } };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="#contato"]'); if (!a || a.closest('#contato')) return;
+    const sec = a.closest('section[id]'); if (sec) setAssunto(BY_SECTION[sec.id]);
+  });
+  const q = new URLSearchParams(location.search).get('assunto');
+  if (q) setAssunto({ solucoes:BY_SECTION.solucoes, assistencia:BY_SECTION.assistencia, produtos:BY_SECTION.produtos }[q] || q);
+
+  const fields = [
+    [$('cf-nome'), (v) => v.trim() ? '' : 'Informe seu nome.'],
+    [tel, (v) => v.replace(/\D/g, '').length >= 10 ? '' : 'Informe um telefone com DDD.'],
+    [assunto, (v) => v ? '' : 'Selecione o assunto.'],
+    [$('cf-msg'), (v) => v.trim() ? '' : 'Escreva sua mensagem.'],
+  ];
+  function setErr(el, msg){ const s = $(el.id + '-err'); s.textContent = msg; el.setAttribute('aria-invalid', msg ? 'true' : 'false'); el.closest('.field').classList.toggle('has-err', !!msg); }
+  function clearErr(el){ setErr(el, ''); }
+  fields.forEach(([el, check]) => {
+    el.addEventListener('blur', () => { if (el.getAttribute('aria-invalid') === 'true' || el.value) setErr(el, check(el.value)); });
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { if (el.getAttribute('aria-invalid') === 'true') setErr(el, check(el.value)); });
+  });
+  function show(kind, html){ status.hidden = false; status.className = 'form-status is-' + kind; status.innerHTML = html; }
+  const waText = (d) => waLink([`Olá! Meu nome é ${d.nome}.`, `Assunto: ${d.assunto}.`, d.msg, `Telefone: ${d.tel}`].join('\n'));
+  let sending = false;
+  async function submit(){
+    if (sending) return;
+    let first = null;
+    fields.forEach(([el, check]) => { const m = check(el.value); setErr(el, m); if (m && !first) first = el; });
+    if (first) { first.focus(); return; }
+    const d = { nome:$('cf-nome').value.trim(), tel:tel.value.trim(), assunto:assunto.value, msg:$('cf-msg').value.trim(), website:$('cf-site').value };
+    sending = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Enviando…';
+    show('sending', 'Enviando sua mensagem…');
+    const ok = await saveLead(d);
+    sending = false; btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = 'Enviar mensagem';
+    if (ok) {
+      show('ok', `<b>Mensagem enviada.</b> A equipe Duke Tech vai entrar em contato pelo WhatsApp informado. <a href="${waText(d)}" target="_blank" rel="noopener">Prefere falar agora pelo WhatsApp?</a>`);
+      $('cf-msg').value = ''; assunto.value = '';
+    } else {
+      // nunca informa sucesso se o envio falhou; mantem o que a pessoa escreveu
+      show('err', `<b>Não conseguimos enviar agora.</b> Seus dados continuam no formulário. <span class="status-actions"><button type="button" class="btn btn-outline" id="cf-retry">Tentar novamente</button><a class="btn btn-wa" href="${waText(d)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></span>`);
+      $('cf-retry').addEventListener('click', submit);
+    }
+    status.focus && status.setAttribute('tabindex', '-1');
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); submit(); });
+
+  // no celular, o botao flutuante do WhatsApp some enquanto o formulario esta na tela (nao cobre campos nem o botao)
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => document.body.classList.toggle('form-in-view', en.isIntersecting), {threshold:0.05}).observe(form);
+  }
+})();
 
 // ---- Acabamento: sombra no cabecalho, item ativo do menu e entrada suave ao rolar ----
 (function(){
@@ -1014,12 +1803,13 @@ document.getElementById('contactForm').addEventListener('submit', async e => {
   if (!('IntersectionObserver' in window)) return;
   const links = [...document.querySelectorAll('nav.main a[href^="#"]')];
   const secObs = new IntersectionObserver(entries => {
-    entries.forEach(en => { if (en.isIntersecting) links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id)); });
+    // aria-current precisa do valor "true" para o CSS nav.main a[aria-current=true] pegar (toggleAttribute deixava vazio)
+    entries.forEach(en => { if (en.isIntersecting) links.forEach(a => { if (a.getAttribute('href') === '#' + en.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); });
   }, {rootMargin:'-45% 0px -50% 0px'});
   links.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) secObs.observe(t); });
 
   if (!document.documentElement.classList.contains('js')) return;
-  const sel = '.section-head,.entry-card,.dcard,.sv,.benefits li,.demo,.care-list li,.trust div,.steps li,.info,.photo,.alt,.form,.f-cta,.rail';
+  const sel = '.section-head,.entry-card,.dcard,.sv,.benefits li,.demo,.care-list li,.trust div,.steps li,.info,.photo,.contact-side,.form,.f-cta,.sc-head,.sc-thumbs';
   const items = [...document.querySelectorAll(sel)].filter(el => !el.closest('.hero-art'));
   const seen = new Map();
   items.forEach(el => {
