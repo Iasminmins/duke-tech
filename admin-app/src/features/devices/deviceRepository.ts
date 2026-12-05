@@ -26,3 +26,20 @@ export async function createDevice(input: DeviceInput) {
   };
   return supabase.from('devices').insert(payload).select().single();
 }
+
+export async function updateDevice(id: string, input: DeviceInput) {
+  if (!supabase) return { data: null, error: new Error('Supabase não configurado.') };
+  const payload = {
+    customer_id: input.customer_id,
+    brand: input.brand,
+    model: input.model,
+    color: input.color || null,
+    imei: input.imei || null,
+    serial_number: input.serial_number || null,
+    ...(input.access_password.trim() ? { access_password: input.access_password } : {}),
+    physical_condition: input.physical_condition || null,
+    received_accessories: input.received_accessories || null,
+    reported_problem: input.reported_problem,
+  };
+  return supabase.from('devices').update(payload).eq('id', id).is('archived_at', null).select('id,customer_id,brand,model,color,imei,serial_number,physical_condition,received_accessories,reported_problem,customers(full_name),work_orders(id)').single();
+}

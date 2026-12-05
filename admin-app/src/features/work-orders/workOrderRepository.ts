@@ -65,3 +65,15 @@ export async function updateWorkOrderStatus(id: string, status: WorkOrderStatus)
   const history = await supabase.from('work_order_status_history').insert({ work_order_id: id, status, note: `Status alterado para ${statusLabels[status]}` }).select('id,status,note,created_at').single();
   return { data, history: history.data as WorkOrderHistory | null, error: history.error };
 }
+
+export async function updateWorkOrderDetails(id: string, input: { service_requested: string; diagnosis: string; priority: 'normal' | 'high' | 'urgent'; estimated_due_date: string; internal_notes: string }) {
+  if (!supabase) return { data: null, error: new Error('Supabase não configurado.') };
+  const { data, error } = await supabase.from('work_orders').update({
+    service_requested: input.service_requested.trim(),
+    diagnosis: input.diagnosis?.trim() || null,
+    priority: input.priority,
+    estimated_due_date: input.estimated_due_date || null,
+    internal_notes: input.internal_notes?.trim() || null,
+  }).eq('id', id).is('archived_at', null).select('id,service_requested,diagnosis,priority,estimated_due_date,internal_notes,updated_at').single();
+  return { data, error };
+}
