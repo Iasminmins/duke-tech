@@ -28,7 +28,7 @@ const saleProduct = (item: SaleItem | null) => item ? Array.isArray(item.product
 
 export function SalesPage() {
   const toast = useToast();
-  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [saleDate, setSaleDate] = useState(''); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (!supabase) { setLoading(false); setError('Supabase não está configurado.'); return; }
     let active = true;
@@ -58,6 +58,7 @@ export function SalesPage() {
     setError('');
     setOpen(false);
     setEditing(row);
+    setSaleDate(localDayKey(row.created_at));
     setProductId(item.product_id);
     setQuantity(String(item.quantity));
     setCustomerId(row.customer_id || '');
@@ -173,6 +174,7 @@ export function SalesPage() {
         p_payment_method: payLater ? null : payment,
         p_customer_name: payLater ? customerName.trim() : null,
         p_due_date: payLater ? dueDate || null : null,
+        p_sale_date: saleDate,
       });
       const updated = Array.isArray(data) ? data[0] : data;
       if (updateError || !updated) {
@@ -314,10 +316,11 @@ export function SalesPage() {
           <div className="field full"><label htmlFor="edit-sale-product">Produto <span className="required">*</span></label><select id="edit-sale-product" className="select" value={productId} onChange={event => setProductId(event.target.value)} required><option value="">Selecione um produto</option>{(() => { const item = saleItem(editing); return item && !products.some(product => product.id === item.product_id) ? <option value={item.product_id}>{saleProduct(item)?.name || 'Produto atual'} · item desta venda</option> : null; })()}{products.map(product => <option key={product.id} value={product.id}>{product.name} · {money(product.sale_price)} · {product.quantity} disponíveis</option>)}</select></div>
           <div className="field"><label htmlFor="edit-sale-payment">Forma de pagamento</label><select id="edit-sale-payment" className="select" value={payment} onChange={event => setPayment(event.target.value)}>{Object.entries(methods).map(([key, label]) => <option value={key} key={key}>{label}</option>)}<option value="pay_later">Pagar depois (fiado)</option></select></div>
           <div className="field"><label htmlFor="edit-sale-quantity">Quantidade <span className="required">*</span></label><input id="edit-sale-quantity" className="input" type="number" min="1" value={quantity} onChange={event => setQuantity(event.target.value)} required /></div>
+          <div className="field"><label htmlFor="edit-sale-date">Data da venda <span className="required">*</span></label><input id="edit-sale-date" className="input" type="date" value={saleDate} onChange={event => setSaleDate(event.target.value)} required /></div>
           {payment === 'pay_later' ? <><div className="field"><label htmlFor="edit-sale-customer-name">Nome do cliente <span className="required">*</span></label><input id="edit-sale-customer-name" className="input" value={customerName} onChange={event => setCustomerName(event.target.value)} maxLength={120} required /></div><div className="field"><label htmlFor="edit-sale-due-date">Data para cobrar</label><input id="edit-sale-due-date" className="input" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} /></div></> : <div className="field"><label htmlFor="edit-sale-customer">Cliente</label><select id="edit-sale-customer" className="select" value={customerId} onChange={event => setCustomerId(event.target.value)}><option value="">Venda balcão</option>{customers.map(customer => <option key={customer.id} value={customer.id}>{customer.full_name}</option>)}</select></div>}
         </div>
         {error && <div className="error" role="alert">{error}</div>}
-        <p className="muted sale-edit-note">O número, a data da venda e o preço histórico do mesmo produto são preservados. Ao trocar o produto, vale o preço de venda atual.</p>
+        <p className="muted sale-edit-note">A alteração da data atualiza também o gráfico diário. Ao trocar o produto, vale o preço de venda atual.</p>
         <div className="actions"><button type="button" className="btn" onClick={() => setEditing(null)} disabled={saving}>Cancelar</button><button className="btn primary" disabled={saving}>{saving ? 'Salvando…' : 'Salvar alterações'}</button></div>
       </form>}
     </Drawer>
