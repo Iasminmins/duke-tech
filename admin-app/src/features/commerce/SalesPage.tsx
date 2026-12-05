@@ -9,12 +9,13 @@ import { DonutChart } from '../../components/ui/charts/DonutChart';
 import { PAYMENT_METHOD_COLORS } from '../../lib/chartColors';
 import { localDayKey } from '../../lib/dateUtils';
 import { fetchAllPages } from '../../lib/fetchAllPages';
+import '../../styles/sale-payment-date.css';
 
 type Product = { id: string; name: string; sale_price: number; quantity: number };
 type Customer = { id: string; full_name: string };
 type SaleProduct = { name: string; active?: boolean; archived_at?: string | null };
 type SaleItem = { product_id: string; quantity: number; unit_price: number; products?: SaleProduct | SaleProduct[] | null };
-type SalePayment = { amount: number; due_date: string | null; paid_at: string | null };
+type SalePayment = { id?: string; amount: number; due_date: string | null; paid_at: string | null };
 type SaleDraftItem = { product_id: string; quantity: string; unit_price: string };
 type Sale = { id: string; number: number; total: number; discount?: number; payment_method: string | null; customer_id?: string | null; customer_name?: string | null; work_order_id?: string | null; work_orders?: { number: number } | { number: number }[] | null; notes?: string | null; created_at: string; customers?: any; sale_items?: SaleItem[] | SaleItem | null; payments?: SalePayment[] | SalePayment | null };
 const methods = { pix: 'Pix', cash: 'Dinheiro', debit: 'Débito', credit: 'Crédito', installments: 'Parcelado', other: 'Outro' };
@@ -22,19 +23,20 @@ const money = (value: number) => Number(value || 0).toLocaleString('pt-BR', { st
 const dayLabel = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 const saleItem = (row: Sale) => Array.isArray(row.sale_items) ? row.sale_items[0] : row.sale_items || null;
 const salePayment = (row: Sale) => Array.isArray(row.payments) ? row.payments[0] : row.payments || null;
+const salePayments = (row: Sale) => Array.isArray(row.payments) ? row.payments : row.payments ? [row.payments] : [];
 const saleReceived = (row: Sale) => (Array.isArray(row.payments) ? row.payments : row.payments ? [row.payments] : []).filter(payment => Boolean(payment.paid_at)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
 const saleIsPaid = (row: Sale) => Number(row.total) === 0 || saleReceived(row) >= Number(row.total);
 const saleProduct = (item: SaleItem | null) => item ? Array.isArray(item.products) ? item.products[0] || null : item.products || null : null;
 
 export function SalesPage() {
   const toast = useToast();
-  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [saleDate, setSaleDate] = useState(''); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [saleDate, setSaleDate] = useState(''); const [paymentDatesSale, setPaymentDatesSale] = useState<Sale | null>(null); const [paymentDates, setPaymentDates] = useState<Record<string, string>>({}); const [paymentDateError, setPaymentDateError] = useState(''); const [savingPaymentDates, setSavingPaymentDates] = useState(false); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (!supabase) { setLoading(false); setError('Supabase não está configurado.'); return; }
     let active = true;
     const client = supabase;
     Promise.all([
-      fetchAllPages<Sale>((from, to) => client.from('sales').select('id,number,total,discount,payment_method,customer_id,customer_name,work_order_id,work_orders(number),notes,created_at,customers(full_name),sale_items(product_id,quantity,unit_price,products(name,active,archived_at)),payments(amount,due_date,paid_at)').is('cancelled_at', null).order('created_at', { ascending: false }).range(from, to)),
+      fetchAllPages<Sale>((from, to) => client.from('sales').select('id,number,total,discount,payment_method,customer_id,customer_name,work_order_id,work_orders(number),notes,created_at,customers(full_name),sale_items(product_id,quantity,unit_price,products(name,active,archived_at)),payments(id,amount,due_date,paid_at)').is('cancelled_at', null).order('created_at', { ascending: false }).range(from, to)),
       client.from('products').select('id,name,sale_price,quantity').eq('active', true).is('archived_at', null).order('name'),
       client.from('customers').select('id,full_name').is('archived_at', null).order('full_name'),
     ]).then(([sales, productResult, customerResult]) => {
@@ -93,6 +95,41 @@ export function SalesPage() {
     setObservingSale(null);
     setSavingObservation(false);
     toast.success(cleaned ? 'Observação salva na venda.' : 'Observação removida da venda.');
+  }
+
+  function startEditingPaymentDates(row: Sale) {
+    const paidPayments = salePayments(row).filter(payment => payment.paid_at && payment.id);
+    if (!paidPayments.length) { toast.error('Esta venda ainda não tem recebimentos registrados.'); return; }
+    setPaymentDatesSale(row);
+    setPaymentDates(Object.fromEntries(paidPayments.map(item => [item.id!, localDayKey(item.paid_at)])));
+    setPaymentDateError('');
+  }
+
+  async function savePaymentDates(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase || !paymentDatesSale || savingPaymentDates) return;
+    const paidPayments = salePayments(paymentDatesSale).filter(payment => payment.paid_at && payment.id);
+    if (paidPayments.some(item => !paymentDates[item.id!])) { setPaymentDateError('Informe a data de cada recebimento.'); return; }
+    setSavingPaymentDates(true);
+    setPaymentDateError('');
+    const { data, error: saveError } = await supabase.rpc('update_sale_payment_dates', {
+      p_sale_id: paymentDatesSale.id,
+      p_payment_dates: paidPayments.map(item => ({ id: item.id, paid_date: paymentDates[item.id!] })),
+    });
+    const updatedPayments = Array.isArray(data) ? data : [];
+    if (saveError || updatedPayments.length !== paidPayments.length) {
+      setPaymentDateError(saveError?.message || 'Não foi possível atualizar as datas de pagamento.');
+      setSavingPaymentDates(false);
+      return;
+    }
+    const byId = new Map(updatedPayments.map((item: { id: string; paid_at: string }) => [item.id, item.paid_at]));
+    setRows(previous => previous.map(row => row.id !== paymentDatesSale.id ? row : {
+      ...row,
+      payments: salePayments(row).map(item => item.id && byId.has(item.id) ? { ...item, paid_at: byId.get(item.id)! } : item),
+    }));
+    setPaymentDatesSale(null);
+    setSavingPaymentDates(false);
+    toast.success('Data do recebimento atualizada; o gráfico diário foi recalculado.');
   }
 
   function addCartItem() {
@@ -253,7 +290,16 @@ export function SalesPage() {
   const maxMethod = Math.max(1, ...byMethod.map(([, value]) => value));
   const dailyRevenue = useMemo(() => {
     const map = new Map<string, number>();
-    receivedSales.forEach(row => { const key = localDayKey(row.created_at); map.set(key, (map.get(key) || 0) + Math.min(Number(row.total), saleReceived(row))); });
+    receivedSales.forEach(row => {
+      let remaining = Math.max(0, Number(row.total));
+      salePayments(row).filter(item => item.paid_at).sort((a, b) => (a.paid_at || '').localeCompare(b.paid_at || '')).forEach(item => {
+        const amount = Math.min(remaining, Number(item.amount || 0));
+        remaining -= amount;
+        if (amount <= 0) return;
+        const key = localDayKey(item.paid_at);
+        map.set(key, (map.get(key) || 0) + amount);
+      });
+    });
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(-14).map(([key, value]) => ({ label: dayLabel(key), values: { revenue: value } }));
   }, [receivedSales]);
 
@@ -300,8 +346,8 @@ export function SalesPage() {
 
     <div className="dashboard-grid secondary-grid">
       <section className="panel">
-        <header className="panel-header"><h3>Faturamento recente</h3><span className="panel-total">{money(revenue)}</span></header>
-        {loading ? <ChartSkeleton height={220} /> : <BarChart data={dailyRevenue} series={[{ key: 'revenue', label: 'Faturamento', color: 'var(--series-1)' }]} formatValue={money} modes={['line', 'bar']} defaultMode="line" emptyLabel="Nenhuma venda registrada." />}
+        <header className="panel-header"><h3>Recebimentos por dia</h3><span className="panel-total">{money(revenue)}</span></header>
+        {loading ? <ChartSkeleton height={220} /> : <BarChart data={dailyRevenue} series={[{ key: 'revenue', label: 'Recebido', color: 'var(--series-1)' }]} formatValue={money} modes={['line', 'bar']} defaultMode="line" emptyLabel="Nenhum recebimento registrado." />}
       </section>
       <section className="panel">
         <header className="panel-header"><h3>Formas de pagamento</h3><div className="view-toggle chart-view-toggle" role="group" aria-label="Tipo de gráfico"><button type="button" className={`btn${methodView === 'bar' ? ' active' : ''}`} aria-pressed={methodView === 'bar'} onClick={() => setMethodView('bar')}>Barras</button><button type="button" className={`btn${methodView === 'pie' ? ' active' : ''}`} aria-pressed={methodView === 'pie'} onClick={() => setMethodView('pie')}>Pizza</button></div></header>
@@ -309,7 +355,7 @@ export function SalesPage() {
       </section>
     </div>
 
-    <section className="panel" style={{ marginTop: 16 }}><header className="panel-header"><h3>Vendas recentes</h3></header>{rows.length ? <div className="table-wrap"><table className="table"><thead><tr><th>Nº</th><th>Cliente</th><th>Total</th><th>Pagamento</th><th>Observação</th><th>Data</th><th>Ações</th></tr></thead><tbody>{rows.map(row => { const linkedOrder = Array.isArray(row.work_orders) ? row.work_orders[0] : row.work_orders; const customer = row.customer_name || (Array.isArray(row.customers) ? row.customers[0]?.full_name || 'Venda balcão' : row.customers?.full_name || 'Venda balcão'); const received = saleReceived(row); return <tr key={row.id}><td>#{row.number}</td><td>{customer}{linkedOrder && <small className="table-secondary">Serviço · Comanda #{linkedOrder.number}</small>}</td><td>{money(row.total)}</td><td>{Number(row.total) === 0 ? 'Brinde' : saleIsPaid(row) ? `${methods[row.payment_method as keyof typeof methods] || 'Recebido'} · recebido` : received > 0 ? `${money(received)} recebido · ${money(Number(row.total) - received)} em aberto` : 'Pendente'}</td><td className="sale-note-cell" title={row.notes || ''}>{row.notes || '—'}</td><td>{new Date(row.created_at).toLocaleDateString('pt-BR')}</td><td><div className="sale-row-actions"><button type="button" className="btn" onClick={() => startEditingObservation(row)} aria-label={`${row.notes ? 'Editar' : 'Adicionar'} observação da venda número ${row.number}`}>Observação</button>{!row.work_order_id && <button type="button" className="btn" onClick={() => startEditing(row)} aria-label={`Editar venda número ${row.number}`}>Editar</button>}</div></td></tr>; })}</tbody></table></div> : <div className="empty">Nenhuma venda registrada.</div>}</section>
+    <section className="panel" style={{ marginTop: 16 }}><header className="panel-header"><h3>Vendas recentes</h3></header>{rows.length ? <div className="table-wrap"><table className="table"><thead><tr><th>Nº</th><th>Cliente</th><th>Total</th><th>Pagamento</th><th>Observação</th><th>Data da venda</th><th>Pago em</th><th>Ações</th></tr></thead><tbody>{rows.map(row => { const linkedOrder = Array.isArray(row.work_orders) ? row.work_orders[0] : row.work_orders; const customer = row.customer_name || (Array.isArray(row.customers) ? row.customers[0]?.full_name || 'Venda balcão' : row.customers?.full_name || 'Venda balcão'); const received = saleReceived(row); return <tr key={row.id}><td>#{row.number}</td><td>{salePayments(row).some(item => item.paid_at && item.id) ? <button type="button" className="sale-customer-link" onClick={() => startEditingPaymentDates(row)} aria-label={`Editar data de pagamento de ${customer}`}>{customer}</button> : customer}{linkedOrder && <small className="table-secondary">Serviço · Comanda #{linkedOrder.number}</small>}</td><td>{money(row.total)}</td><td>{Number(row.total) === 0 ? 'Brinde' : saleIsPaid(row) ? `${methods[row.payment_method as keyof typeof methods] || 'Recebido'} · recebido` : received > 0 ? `${money(received)} recebido · ${money(Number(row.total) - received)} em aberto` : 'Pendente'}</td><td className="sale-note-cell" title={row.notes || ''}>{row.notes || '—'}</td><td>{new Date(row.created_at).toLocaleDateString('pt-BR')}</td><td>{salePayments(row).filter(item => item.paid_at).map(item => localDayKey(item.paid_at)).filter((day, index, all) => all.indexOf(day) === index).map(dayLabel).join(', ') || '—'}</td><td><div className="sale-row-actions"><button type="button" className="btn" onClick={() => startEditingObservation(row)} aria-label={`${row.notes ? 'Editar' : 'Adicionar'} observação da venda número ${row.number}`}>Observação</button>{salePayments(row).some(item => item.paid_at && item.id) && <button type="button" className="btn" onClick={() => startEditingPaymentDates(row)} aria-label={`Editar data de pagamento da venda número ${row.number}`}>Editar pagamento</button>}{!row.work_order_id && <button type="button" className="btn" onClick={() => startEditing(row)} aria-label={`Editar venda número ${row.number}`}>Editar</button>}</div></td></tr>; })}</tbody></table></div> : <div className="empty">Nenhuma venda registrada.</div>}</section>
     <Drawer open={Boolean(editing)} onClose={() => { if (!saving) setEditing(null); }} title={editing ? `Editar venda #${editing.number}` : 'Editar venda'} description="A alteração ajusta o estoque e o lançamento financeiro junto com a venda.">
       {editing && <form className="sale-edit-form" onSubmit={submit}>
         <div className="form-grid">
@@ -324,7 +370,13 @@ export function SalesPage() {
         <div className="actions"><button type="button" className="btn" onClick={() => setEditing(null)} disabled={saving}>Cancelar</button><button className="btn primary" disabled={saving}>{saving ? 'Salvando…' : 'Salvar alterações'}</button></div>
       </form>}
     </Drawer>
-    <Drawer open={Boolean(observingSale)} onClose={() => { if (!savingObservation) setObservingSale(null); }} title={observingSale ? `Observação da venda #${observingSale.number}` : 'Observação da venda'} description="Inclua detalhes como o motivo do brinde ou o modelo entregue. Essa alteração não muda o valor nem o estoque.">
+    <Drawer open={Boolean(paymentDatesSale)} onClose={() => { if (!savingPaymentDates) setPaymentDatesSale(null); }} title={paymentDatesSale ? `Pagamentos da venda #${paymentDatesSale.number}` : 'Pagamentos'} description="Altere o dia em que cada valor foi recebido. O faturamento diário e os gráficos serão atualizados com estas datas.">
+      {paymentDatesSale && <form className="sale-edit-form" onSubmit={savePaymentDates}>
+        {salePayments(paymentDatesSale).filter(item => item.paid_at && item.id).map(item => <div className="form-grid" key={item.id}><div className="field"><label htmlFor={`payment-amount-${item.id}`}>Valor recebido</label><input id={`payment-amount-${item.id}`} className="input" value={money(Number(item.amount))} readOnly /></div><div className="field"><label htmlFor={`payment-date-${item.id}`}>Data do recebimento</label><input id={`payment-date-${item.id}`} className="input" type="date" value={paymentDates[item.id!] || ''} onChange={event => setPaymentDates(previous => ({ ...previous, [item.id!]: event.target.value }))} required /></div></div>)}
+        {paymentDateError && <div className="error" role="alert">{paymentDateError}</div>}
+        <div className="actions"><button type="button" className="btn" onClick={() => setPaymentDatesSale(null)} disabled={savingPaymentDates}>Cancelar</button><button className="btn primary" disabled={savingPaymentDates}>{savingPaymentDates ? 'Salvando…' : 'Salvar datas de pagamento'}</button></div>
+      </form>}
+    </Drawer>    <Drawer open={Boolean(observingSale)} onClose={() => { if (!savingObservation) setObservingSale(null); }} title={observingSale ? `Observação da venda #${observingSale.number}` : 'Observação da venda'} description="Inclua detalhes como o motivo do brinde ou o modelo entregue. Essa alteração não muda o valor nem o estoque.">
       {observingSale && <form className="sale-edit-form" onSubmit={saveObservation}>
         <div className="form-grid"><div className="field full"><label htmlFor="edit-sale-notes">Observação <span className="muted">(opcional)</span></label><textarea id="edit-sale-notes" className="textarea" rows={5} maxLength={1000} placeholder="Ex.: Brinde por parceria — modelo entregue: iPhone 15 Pro" value={observationText} onChange={event => setObservationText(event.target.value)} /></div></div>
         {observationError && <div className="error" role="alert">{observationError}</div>}
