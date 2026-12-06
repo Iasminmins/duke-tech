@@ -101,18 +101,18 @@ hr.rule{border:0;border-top:1px solid var(--line);max-width:1132px;margin:0 auto
 /* ---- cabecalho (grafite) ---- */
 /* cabecalho: pilula de vidro escuro apoiada no topo da capa (nao acompanha a rolagem) */
 header.site{position:absolute;top:0;left:0;right:0;z-index:100;height:84px;padding:14px 24px 0;color:var(--on-dark);pointer-events:none}
-.bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;max-width:1180px;margin:0 auto;padding:0 8px 0 22px;border-radius:999px;background:rgba(20,7,12,.55);border:1px solid rgba(212,165,71,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);pointer-events:auto;transition:background .25s,box-shadow .25s,border-color .25s}
-header.site.scrolled .bar{background:rgba(20,7,12,.94);border-color:rgba(212,165,71,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -18px rgba(0,0,0,.65)}
+.bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;max-width:1180px;margin:0 auto;padding:0 8px 0 22px;border-radius:999px;background:linear-gradient(110deg,rgba(47,13,27,.97),rgba(66,20,37,.96));border:1px solid rgba(212,165,71,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 30px -17px rgba(20,7,12,.8);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);pointer-events:auto;transition:background .25s,box-shadow .25s,border-color .25s}
+header.site.scrolled .bar{background:linear-gradient(110deg,rgba(35,9,20,.99),rgba(55,15,31,.99));border-color:rgba(212,165,71,.56);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px -18px rgba(0,0,0,.65)}
 .bar-cta .btn{border-radius:999px;padding:11px 20px}
 .logo{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.01em;color:var(--surface)}
 .logo svg{width:24px;height:19px;color:var(--gold)}
 .logo .t{color:var(--gold)}
 nav.main{display:flex;gap:2px;align-items:center}
-nav.main a{font-size:14px;color:var(--on-dark-muted);font-weight:500;padding:8px 14px;border-radius:999px;transition:color .15s,background .15s}
-nav.main a:hover{color:var(--surface);background:rgba(255,255,255,.07)}
-nav.main a[aria-current=true]{color:var(--gold);background:rgba(212,165,71,.12)}
+nav.main a{font-size:14px;color:#E8DCDF;font-weight:600;padding:8px 14px;border-radius:999px;transition:color .15s,background .15s}
+nav.main a:hover{color:var(--surface);background:rgba(255,255,255,.12)}
+nav.main a[aria-current=true]{color:#2B1119;background:var(--gold);box-shadow:0 4px 12px -6px rgba(212,165,71,.8)}
 .bar-cta{display:flex;align-items:center;gap:12px}
-.burger{display:none;width:44px;height:44px;border:1px solid rgba(212,165,71,.28);border-radius:999px;align-items:center;justify-content:center;color:var(--surface)}
+.burger{display:none;width:44px;height:44px;border:1px solid rgba(212,165,71,.48);border-radius:999px;align-items:center;justify-content:center;color:var(--surface);background:rgba(255,255,255,.06)}
 .burger svg{width:20px;height:20px}
 
 /* ---- hero (vinho profundo, estilo vitrine premium) ---- */
@@ -137,8 +137,8 @@ nav.main a[aria-current=true]{color:var(--gold);background:rgba(212,165,71,.12)}
 .hero-copy{grid-column:1;grid-row:2;align-self:end;padding-bottom:56px;max-width:420px}
 .pill{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:rgba(20,7,12,.45);border:1px solid rgba(212,165,71,.38);border-radius:999px;padding:7px 14px 7px 12px;margin-bottom:20px;backdrop-filter:blur(6px)}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(212,165,71,.2)}
-.hero h1{font-size:clamp(28px,2.9vw,38px);font-weight:700;line-height:1.1;letter-spacing:-.025em;margin-bottom:14px;color:var(--surface)}
-.hero h1 em{font-style:normal;color:var(--gold)}
+.hero h1,.hero h2{font-size:clamp(28px,2.9vw,38px);font-weight:700;line-height:1.1;letter-spacing:-.025em;margin-bottom:14px;color:var(--surface)}
+.hero h1 em,.hero h2 em{font-style:normal;color:var(--gold)}
 .hero .lead{color:var(--on-primary-muted);font-size:15.5px;line-height:1.6;margin-bottom:26px}
 .hero .cta-row{margin-bottom:0}
 .hero .btn{padding:14px 22px;font-size:14.5px}
@@ -306,11 +306,12 @@ button.thumb:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .shell.no-side{grid-template-columns:1fr}
 .shell.no-side .grid{grid-template-columns:repeat(4,1fr)}
 /* acessorios: foto do fornecedor tem fundo/embalagem, entao o palco fica claro */
-.thumb.light{background:#fff;border:1px solid var(--line)}
-.thumb.light::before,.thumb.light::after{display:none}
-.thumb-dev[data-kind=pic]{width:94%;height:92%;filter:none}
-.thumb-dev[data-kind=pic] img{width:100%;height:100%;object-fit:contain}
-.card:hover .thumb-dev[data-kind=pic]{transform:scale(1.05)}
+.thumb.light,.thumb.has-photo{background:#F0ECE5;border:1px solid var(--line)}
+.thumb.light::before,.thumb.light::after,.thumb.has-photo::before,.thumb.has-photo::after{display:none}
+.thumb-dev[data-kind=pic]{width:100%;height:100%;filter:none}
+.thumb-dev[data-kind=pic] img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center 54%;border-radius:inherit}
+.thumb-dev[data-kind=photo]{width:90%;height:82%;filter:drop-shadow(0 12px 12px rgba(0,0,0,.32))}
+.card:hover .thumb-dev[data-kind=pic]{transform:scale(1.025)}
 .thumb-dev[data-kind=soon]{width:70%;height:80%;filter:none}
 .thumb-dev[data-kind=soon] svg{width:100%;height:100%}
 .card:hover .thumb-dev[data-kind=soon]{transform:none}
@@ -328,6 +329,14 @@ button.thumb:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .pd-glow{position:absolute;left:50%;top:50%;width:min(420px,90%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(212,165,71,.42),rgba(212,165,71,.1) 55%,transparent 76%);pointer-events:none}
 .pd-img{position:relative;width:100%;display:flex;justify-content:center;filter:drop-shadow(0 26px 26px rgba(0,0,0,.5))}
 .pd-img img{width:100%;max-width:440px;max-height:420px;object-fit:contain}
+.pd-gallery{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;color:var(--on-primary-muted);font:12px var(--mono)}
+.pd-gallery[hidden],.pd-photo-thumbs[hidden]{display:none}
+.pd-gallery button{width:36px;height:36px;border:1px solid rgba(212,165,71,.35);border-radius:50%;background:rgba(20,7,12,.45);color:var(--gold);font-size:22px;line-height:1;cursor:pointer}
+.pd-gallery button:hover{background:var(--gold);color:var(--dark)}
+.pd-photo-thumbs{display:flex;justify-content:center;gap:8px;max-width:100%;overflow-x:auto;padding:9px 4px 3px}
+.pd-photo-thumb{width:48px;height:48px;flex:0 0 48px;padding:3px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(20,7,12,.45);cursor:pointer}
+.pd-photo-thumb[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pd-photo-thumb img{width:100%;height:100%;object-fit:contain;border-radius:5px;background:#fff}
 .pd-img svg{height:340px;width:auto;max-width:100%}
 .pd-img[data-kind=laptop] svg,.pd-img[data-kind=buds] svg,.pd-img[data-kind=charger] svg{width:min(380px,100%);height:auto}
 .pd-body{padding:48px 36px 36px 8px;display:flex;flex-direction:column}
@@ -563,8 +572,8 @@ button.thumb:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 18px;margin:12px 0;box-shadow:var(--shadow-sm)}
 .info h4{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-text);margin-bottom:4px;font-weight:500}
 .info p{color:var(--text);font-size:15px}
-.photo{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--dark);aspect-ratio:4/4.3;margin:0 14px 14px 0;box-shadow:14px 14px 0 0 var(--gold),0 30px 60px -30px rgba(23,25,29,.5)}
-.photo>img.f{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform .6s}
+.photo{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--dark);aspect-ratio:3/4;margin:0 14px 14px 0;box-shadow:14px 14px 0 0 var(--gold),0 30px 60px -30px rgba(23,25,29,.5)}
+.photo>img.f{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .6s}
 .photo:hover>img.f{transform:scale(1.03)}
 .duke-badge{position:absolute;right:12px;bottom:0;display:flex;align-items:flex-end}
 .duke-badge img{height:190px;width:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
@@ -737,6 +746,21 @@ footer .wrap{position:relative}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-word,.hero-mascot,.hero-copy>*,.hero-lines,.hero-track{animation:none}.js .rv{opacity:1}.js .rv.in{animation:none}*{transition:none!important}.btn:hover,.dcard:hover,.sv:hover,.card:hover,.entry-card:hover,.alt:hover{transform:none}.card:hover .thumb-dev{transform:none}.photo:hover>img.f{transform:none}.sc-float,.sc-shadow,.sc-glow{animation:none}.pd[open]{animation:none}}
 @media (max-width:980px){.care-visual{width:min(420px,100%)}}
+
+/* Vitrine de compra: busca e coleções acessíveis já na primeira tela. */
+.storefront-intro{padding:108px 0 28px;background:var(--surface-warm)}
+.campaign-banner{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:28px 34px;border-radius:var(--r-lg);color:var(--surface);background:radial-gradient(ellipse at 78% 20%,rgba(212,165,71,.22),transparent 32%),linear-gradient(115deg,#240B14 0%,var(--primary) 70%,#642A3D 100%);box-shadow:var(--shadow-md)}
+.campaign-banner .eyebrow{color:#F0CB7A;margin-bottom:8px}.campaign-banner h1{font-size:clamp(24px,4vw,38px);margin-bottom:8px}.campaign-banner p:not(.eyebrow){color:var(--on-primary-muted);max-width:520px}
+.store-search{display:flex;align-items:center;gap:12px;max-width:760px;margin:20px auto 18px;padding:7px 8px 7px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.store-search>span{font-size:28px;color:var(--muted);line-height:1}.store-search input{flex:1;min-width:0;border:0;outline:0;padding:10px 0;background:transparent}.store-search button{background:var(--primary);color:white;padding:11px 18px;border-radius:9px;font-weight:600}
+.shop-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.shop-shortcuts a{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:white;transition:transform .18s,border-color .18s}.shop-shortcuts a:hover{transform:translateY(-2px);border-color:var(--gold)}.shop-shortcuts a>span{grid-row:1/3;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--gold-soft);color:var(--primary);font-size:23px}.shop-shortcuts b{font-family:var(--display);font-size:14px}.shop-shortcuts small{color:var(--muted);font-size:12px}
+.cart-trigger{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(255,255,255,.25);border-radius:999px;color:white;font-weight:600}.cart-trigger span{display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--gold);color:var(--dark);font-size:12px}
+.collection-filter{display:flex;align-items:center;gap:12px;margin:-14px 0 20px;min-width:0}.collection-filter[hidden]{display:none}.collection-filter>span{flex:none;color:var(--muted);font-family:var(--display);font-size:13px;font-weight:600}#collectionSubcats{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}#collectionSubcats .opt{width:auto;flex:none;justify-content:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);white-space:nowrap;color:var(--text)}#collectionSubcats .opt:hover{border-color:var(--primary-line);background:var(--primary-soft)}#collectionSubcats .opt[aria-pressed=true]{border-color:var(--primary);background:var(--primary);color:white}
+.card .cart-add{width:100%;margin-top:8px;padding:10px;border:1px solid var(--primary-line);border-radius:10px;color:var(--primary);font-weight:600}.card .cart-add:hover{background:var(--primary-soft)}
+.cart-dialog{position:fixed;inset:0 0 0 auto;margin:0 0 0 auto;width:min(460px,100%);height:100dvh;max-height:none;border:0;padding:0;background:white;color:var(--text);box-shadow:-20px 0 60px #17191d33}.cart-dialog::backdrop{background:#17191d88}.cart-panel{position:relative;height:100%;overflow:auto;padding:34px 26px;display:flex;flex-direction:column}.cart-panel h2{font-size:26px}.cart-caption,.cart-disclaimer{color:var(--muted);font-size:13px}.cart-items{display:grid;gap:10px;margin:22px 0}.cart-row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:14px;border:1px solid var(--line);border-radius:12px}.cart-row b{font-size:14px}.cart-row small{color:var(--muted)}.cart-row button{grid-column:2;grid-row:1/3;color:var(--primary);text-decoration:underline}.cart-empty{padding:24px 16px;border:1px dashed var(--line-strong);border-radius:12px;color:var(--muted);text-align:center}.cart-whatsapp{width:100%;margin:16px 0 10px}.cart-whatsapp:disabled{opacity:.5}.cart-disclaimer{line-height:1.5}.storefront-intro + .hero{padding-top:42px}.storefront-intro + .hero .hero-stage{min-height:470px}.storefront-intro + .hero .hero-word{font-size:min(11vw,140px)}
+@media(max-width:720px){.storefront-intro{padding:86px 0 22px}.campaign-banner{display:block;padding:22px 20px}.campaign-banner .btn{margin-top:16px;width:100%}.store-search{margin-top:14px}.store-search button{padding:10px 13px}.shop-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shop-shortcuts a{grid-template-columns:34px 1fr;padding:10px;column-gap:9px}.shop-shortcuts a>span{width:34px;height:34px;font-size:19px}.shop-shortcuts b{font-size:13px}.shop-shortcuts small{font-size:11px}.storefront-intro + .hero{padding-top:30px}.storefront-intro + .hero .hero-stage{min-height:0}.storefront-intro + .hero .hero-word,.storefront-intro + .hero .hero-mascot,.storefront-intro + .hero .hero-lines{display:none}.storefront-intro + .hero .hero-copy{grid-row:1;padding:26px 0 12px}.storefront-intro + .hero .hero-band{display:none}.storefront-intro + .hero .hero-copy .pill{margin-bottom:12px}.storefront-intro + .hero .hero-copy h1{font-size:26px}.storefront-intro + .hero .hero-copy .lead{font-size:14px;margin-bottom:16px}.cart-trigger{padding:8px}.bar-cta .btn{display:none}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:10px}.card h3{font-size:14px}.card .specs,.card .pay{font-size:11px}.card .price{font-size:15px}.card .btn{font-size:11px;padding:9px 6px;white-space:normal}.card .cart-add{font-size:11px;padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){.shop-shortcuts a:hover{transform:none}}
 </style>
 <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('js')</script>
 </head>
@@ -758,6 +782,7 @@ footer .wrap{position:relative}
       <a href="#contato">Contato</a>
     </nav>
     <div class="bar-cta">
+      <button class="cart-trigger" id="cartOpen" type="button" aria-label="Abrir sacola, 0 itens">Sacola <span id="cartCount">0</span></button>
       <a class="btn btn-wa" href="https://wa.me/5524999327549?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20falar%20com%20a%20Duke%20Tech!" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.13c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.58-.36.78-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.58.83 2 .9 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.29-.13.57.17.28.75 1.24 1.61 2.01 1.11 1 2.05 1.31 2.33 1.46.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.63-.14.26.09 1.66.78 1.94.93.28.14.47.21.53.33.07.12.07.68-.16 1.35Z"/></svg>
         <span>Falar no WhatsApp</span>
@@ -772,6 +797,26 @@ footer .wrap{position:relative}
 
 <main id="conteudo">
 
+<section class="storefront-intro" aria-label="Comprar na Duke Tech">
+  <div class="wrap">
+    <div class="campaign-banner" id="campaignBanner">
+      <div><p class="eyebrow">Inauguração Duke Tech</p><h1>Seu próximo favorito está aqui.</h1><p>Encontre tecnologia, acessórios e presentes com atendimento de perto.</p></div>
+      <a class="btn btn-gold" href="#produtos">Explorar produtos <span aria-hidden="true">↗</span></a>
+    </div>
+    <form class="store-search" id="storeSearch" role="search">
+      <label class="sr" for="storeQuery">Buscar produtos</label>
+      <span aria-hidden="true">⌕</span><input id="storeQuery" type="search" placeholder="O que você está procurando?" autocomplete="off">
+      <button type="submit">Buscar</button>
+    </form>
+    <nav class="shop-shortcuts" aria-label="Explore a loja">
+      <a href="#produtos" data-shop-category="iphones"><span aria-hidden="true">▯</span><b>Celulares</b><small>iPhone e Xiaomi</small></a>
+      <a href="#produtos" data-shop-category="acessorios"><span aria-hidden="true">◈</span><b>Acessórios</b><small>Para o dia a dia</small></a>
+      <a href="#produtos" data-shop-category="perfumes"><span aria-hidden="true">✳</span><b>Perfumes</b><small>Conheça a coleção</small></a>
+      <a href="#assistencia"><span aria-hidden="true">⌁</span><b>Assistência</b><small>Duke Care</small></a>
+    </nav>
+  </div>
+</section>
+
 <section class="hero" id="inicio">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-stage">
@@ -782,7 +827,7 @@ footer .wrap{position:relative}
     </div>
     <div class="hero-copy">
       <p class="pill"><span class="dot" aria-hidden="true"></span>Loja física no Belvedere Shopping</p>
-      <h1>Tecnologia que <em>resolve a sua rotina.</em></h1>
+      <h2>Tecnologia que <em>resolve a sua rotina.</em></h2>
       <p class="lead">Smartphones, assistência técnica e soluções sob medida para pessoas e empresas, com atendimento de perto.</p>
       <div class="cta-row">
         <a href="https://wa.me/5524999327549?text=Ol%C3%A1%2C%20quero%20falar%20com%20a%20Duke%20Tech!" target="_blank" rel="noopener" class="btn btn-gold">Falar no WhatsApp</a>
@@ -888,13 +933,18 @@ footer .wrap{position:relative}
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Catálogo</p>
-      <h2>iPhones, Xiaomi e acessórios da Duke</h2>
-      <p>Escolha a aba, busque pelo modelo e toque no produto para ver a ficha técnica. Preço e disponibilidade são informados direto no WhatsApp.</p>
+      <h2>Tecnologia, acessórios e perfumes</h2>
+      <p>Explore as categorias, busque pelo nome ou modelo e consulte preço e disponibilidade com a equipe.</p>
     </div>
     <div class="cat-tabs" id="catTabs" role="group" aria-label="Categorias do catálogo"></div>
+    <div class="collection-filter" id="collectionFilter" hidden>
+      <span id="collectionFilterLabel"></span>
+      <div id="collectionSubcats" role="group" aria-label="Subcategorias"></div>
+    </div>
     <div class="tools">
       <label class="sr" for="q">Buscar produto</label>
-      <input class="search" id="q" type="search" placeholder="Buscar por nome ou modelo" autocomplete="off">
+      <input class="search" id="q" type="search" placeholder="Buscar por nome, modelo ou categoria" autocomplete="off" list="productSuggestions">
+      <datalist id="productSuggestions"></datalist>
       <span class="count" id="count" role="status" aria-live="polite"></span>
     </div>
     <div class="shell">
@@ -924,6 +974,8 @@ footer .wrap{position:relative}
     <div class="pd-media">
       <span class="pd-glow" aria-hidden="true"></span>
       <div class="pd-img" id="pdImg"></div>
+      <div class="pd-gallery" id="pdGallery" hidden><button type="button" id="pdPhotoPrev" aria-label="Foto anterior">‹</button><span id="pdPhotoCount" aria-live="polite"></span><button type="button" id="pdPhotoNext" aria-label="Próxima foto">›</button></div>
+      <div class="pd-photo-thumbs" id="pdPhotoThumbs" hidden></div>
     </div>
     <div class="pd-body">
       <p class="pill"><span class="dot" aria-hidden="true"></span><span id="pdCat"></span></p>
@@ -938,6 +990,16 @@ footer .wrap{position:relative}
       </div>
       <p class="pd-note" id="pdNote">Imagem ilustrativa do modelo. Cor, capacidade e condição confirmadas no atendimento.</p>
     </div>
+  </div>
+</dialog>
+
+<dialog class="cart-dialog" id="cartDialog" aria-labelledby="cartTitle">
+  <div class="cart-panel"><button class="pd-close" id="cartClose" type="button" aria-label="Fechar sacola">×</button>
+    <p class="eyebrow">Sua seleção</p><h2 id="cartTitle">Sacola de consulta</h2>
+    <p class="cart-caption">Confira os itens e peça à equipe para confirmar preço e disponibilidade pelo WhatsApp.</p>
+    <div id="cartItems" class="cart-items"></div><p id="cartEmpty" class="cart-empty">Sua sacola está vazia. Explore os produtos e adicione o que gostou.</p>
+    <button id="cartWhatsapp" class="btn btn-wa cart-whatsapp" type="button" disabled>Continuar pelo WhatsApp</button>
+    <small class="cart-disclaimer">A solicitação não reserva nem compra os produtos. A equipe confirma o estoque antes de combinar o atendimento.</small>
   </div>
 </dialog>
 
@@ -1082,7 +1144,7 @@ footer .wrap{position:relative}
       <!-- PENDENTE: adicionar botao do Instagram quando a loja tiver o perfil oficial. -->
     </div>
     <div class="photo">
-      <img class="f" src="assets/fachada.jpg" width="452" height="672" loading="lazy" alt="Fachada da loja Duke Tech no Belvedere Shopping: letreiro vinho com a coroa dourada, vitrines de smartphones e acessórios e o balcão de atendimento ao fundo">
+      <img class="f" src="assets/fachada-loja-2026.jpg" width="1200" height="1600" loading="lazy" alt="Entrada real da loja Duke Tech no Belvedere Shopping, com o letreiro vinho e dourado, vitrines e balcão ao fundo">
       <div class="duke-badge">
         <span class="bubble">Te espero lá!</span>
         <img src="assets/duke-mascote.webp" width="792" height="1180" loading="lazy" alt="Duke, o mascote da Duke Tech">
@@ -1191,7 +1253,7 @@ menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); } });
 
 // ---- Catalogo ----
-// ATENCAO: produtos, precos e specs abaixo sao EXEMPLOS. Substituir pelos itens reais da loja.
+// Smartphones sem preço cadastrado continuam sob consulta; os acessórios usam o estoque real do painel.
 // FOTOS: assets/produtos/ tem as imagens oficiais da Apple (iphone-12 ate iphone-18-pro-max, iphone-air, iphone-16e, iphone-17e, iphone-se-3a-geracao).
 // Para usar, preencha "photo": "assets/produtos/iphone-16-pro.webp". Outras fotos: PNG/WebP recortado, fundo transparente.
 // Sem foto, o site desenha o aparelho:
@@ -1244,6 +1306,26 @@ const IP = (id, name, file, specs, extra = {}) => ({id, cat:'iphones', name, spe
 // Ficha montada com o nome do fornecedor e o texto legivel na embalagem. Conferir cor/variacao com o estoque.
 // photo:null = "Foto em breve" (itens cuja foto do fornecedor mostrava marca de terceiros: trocar por foto propria do produto).
 const SUBS = [['carregadores','Carregadores e cabos','charger'],['audio','Fones e áudio','audio'],['informatica','Informática','pc'],['carro','Para o carro','car'],['smartwatch','Smartwatch','watch'],['utilidades','Utilidades','box']];
+const PERFUME_TYPES = [['masculinos','Masculinos'],['femininos','Femininos'],['unissex','Unissex'],['outros','Outros perfumes']];
+function perfumeType(name){const value=norm(name).trim();if(value==='asad bourbon')return 'unissex';if(value==='asad'||value.startsWith('salvo'))return 'masculinos';if(value.startsWith('yara rosa'))return 'femininos';return 'outros'}
+function categorySlug(value){return norm(value).trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function categoryAssignment(label, productName, legacy){
+  const clean=String(label||'').trim(), value=norm(clean);
+  const knownSub=SUBS.find(([id,name])=>norm(id)===value||norm(name)===value);
+  if(knownSub)return {cat:'acessorios',sub:knownSub[0],categoryLabel:clean,subLabel:knownSub[1]};
+  if(value==='acessorio'||value==='acessorios')return {cat:'acessorios',sub:legacy?.sub||'todos',categoryLabel:clean||'Acessórios'};
+  if(value==='iphone'||value==='iphones')return {cat:'iphones',sub:'todos',categoryLabel:clean||'iPhones'};
+  if(value==='xiaomi')return {cat:'xiaomi',sub:'todos',categoryLabel:clean};
+  const perfume=Boolean(value&&(/perfume|masculin|feminin|unissex/.test(value)))||(!value&&/\b(asad|salvo|yara)\b/i.test(productName));
+  if(perfume){
+    const type=value.includes('masculin')?'masculinos':value.includes('feminin')?'femininos':value.includes('unissex')?'unissex':value.includes('perfume')&&value!=='perfume'&&value!=='perfumes'?`custom:${categorySlug(clean)}`:perfumeType(productName);
+    const subLabel=type.startsWith('custom:')?clean:(PERFUME_TYPES.find(([id])=>id===type)?.[1]||'Outros perfumes');
+    return {cat:'perfumes',sub:type,categoryLabel:clean||'Perfumes',subLabel};
+  }
+  if(clean)return {cat:`custom-${categorySlug(clean)}`,sub:'todos',categoryLabel:clean};
+  if(legacy)return {cat:'acessorios',sub:legacy.sub||'todos',categoryLabel:'Acessórios',subLabel:(SUBS.find(([id])=>id===legacy.sub)||[])[1]};
+  return {cat:'acessorios',sub:'todos',categoryLabel:'Acessórios'};
+}
 const AC = (id, sub, name, file, specs, ficha) => ({id, cat:'acessorios', sub, name, specs, cond:'consulta', price:null, tier:null, icon:'box', photo: file ? `assets/acessorios/${file}.webp` : null, ficha});
 // ===== XIAOMI (Redmi e POCO) =====
 // Armazenamento/RAM conforme a tabela do fornecedor. Fotos oficiais de referencia: a cor pode diferir do estoque
@@ -1293,6 +1375,73 @@ const ACESSORIOS = [
   AC(120,'utilidades','Pilha AA com 60 unidades CELL-88003', 'pilha-aa-cell88003', 'AA 1,5 V · 60 unidades', [['Marca','Inova Prime'],['Código','CELL-88003'],['Tamanho','AA (pequena)'],['Tensão','1,5 V'],['Tipo','Heavy Duty'],['Quantidade','60 unidades']]),
   AC(128,'utilidades','Taça e copo térmico 2 em 1', 'taca-copo-termico-2em1', 'Aço inox · haste removível', [['Material','Aço inoxidável'],['Uso','Taça com haste removível, vira copo'],['Cores','Várias opções']]),
 ];
+// Preços e disponibilidade conferidos no catálogo administrativo em 27/11/2026.
+// Fotos próprias do projeto são reaproveitadas apenas quando correspondem ao produto.
+const STOCK_ITEMS = [
+  ['Apresentador de slides sem fio',34.90,1,'informatica',null],
+  ['Balança digital de bioimpedância',59.90,1,'utilidades',null],
+  ['Balança digital portátil 50 kg',39.90,2,'utilidades',null],
+  ['Cabo para iPhone 12M qualidade bom',49.90,1,'carregadores',null],
+  ['Cabo USB-C para USB-C Apple, 1 metro',29.90,1,'carregadores','cabo-usbc-usbc-1m'],
+  ['Caixa de som HF-Q3 EL-1020',59.90,2,'audio',null],
+  ['Caixa de som Imenso IMS-X34A',99.90,1,'audio',null],
+  ['Caixa de som JBL GO4 PRO',59.90,1,'audio',null],
+  ['Caixa de som portátil Imenso',499.90,1,'audio',null],
+  ['Caixa de som Smart Plus SM-37',119.90,1,'audio',null],
+  ['Calculadora de mesa com display de 12 dígitos',39.90,2,'informatica',null],
+  ['Campainha sem fio SD-1722',39.90,1,'utilidades',null],
+  ['Capa case para iPhone',30.00,39,'utilidades',null],
+  ['Carregador iPhone 20W Kaidi KD-108A',44.90,2,'carregadores','carregador-20w-kaidi-kd108a'],
+  ['Carregador USB-C 20W Kaidi KD-108C',39.90,4,'carregadores','carregador-20w-kaidi-kd108c'],
+  ['Carregador USB-C 4.1A 2 USB CAB283',24.90,3,'carregadores','carregador-4-1a-ca283'],
+  ['Carregador USB-C 50W com cabo',29.90,1,'carregadores',null],
+  ['Carregador veicular digital KA-C219',69.90,2,'carro','carregador-veicular-ka-c219'],
+  ['Carregador Xiaomi 120W USB-C',40.00,2,'carregadores','carregador-120w-usb'],
+  ['Copo térmico 473 ml',24.90,2,'utilidades',null],
+  ['Extensão para tomada com 5 entradas',59.90,1,'utilidades',null],
+  ['Filtro de linha',34.90,1,'utilidades',null],
+  ['Fone AirPods geração 7 com carregamento por indução',59.90,2,'audio',null],
+  ['Fone Bluetooth LEF-1009 P9',34.90,2,'audio',null],
+  ['Fone com fio para iPhone A707',19.90,5,'audio','fone-fio-lightning-a707'],
+  ['Fone gamer P2 KA903',59.90,2,'audio','headset-gamer-ka903'],
+  ['Fone sem fio com borrachinha AirPods',59.90,2,'audio','fone-sem-fio-in-ear'],
+  ['Fone USB-C Hmaston RB02',24.90,4,'audio','fone-usbc-hmaston-rb02'],
+  ['Fonte veicular 4.1A 2 USB CB07 Hmaston',14.90,5,'carro','carregador-veicular-cb07-hmaston'],
+  ['Garrafa térmica Fire Rio 600 ml',54.90,2,'utilidades',null],
+  ['Garrafa térmica Smart C 500 ml',24.90,2,'utilidades',null],
+  ['Garrafa/copo térmico 2702 800 ml',49.90,2,'utilidades',null],
+  ['Kit carregador USB-C para Lightning CA456',44.90,3,'carregadores','kit-carregador-ca456-lightning'],
+  ['Kit carregador USB-C para USB-C CA455',44.90,3,'carregadores','kit-carregador-ca455-usbc'],
+  ['Kit teclado e mouse USB RGB LEY2274',149.90,1,'informatica','kit-teclado-mouse-rgb-ley2274'],
+  ['Lanterna LE-8363',34.90,1,'utilidades',null],
+  ['Lanterna Lelong LE-8300',89.90,1,'utilidades',null],
+  ['Lanterna portátil recarregável',119.90,1,'utilidades',null],
+  ['Lanterna tática à prova d’água',149.90,1,'utilidades',null],
+  ['Luminária de emergência recarregável',79.90,1,'utilidades',null],
+  ['Máquina Kemei profissional Oil 10',59.90,1,'utilidades',null],
+  ['Microfone de lapela sem fio EL',94.90,1,'audio',null],
+  ['Mini Boom Box JBL 25 cm',149.90,1,'audio',null],
+  ['Mini lanterna tática recarregável',39.90,2,'utilidades',null],
+  ['Monopod 180 para selfie Bluetooth',54.90,1,'informatica',null],
+  ['Mouse Bluetooth sem fio LEY180',34.90,2,'informatica','mouse-sem-fio-ley180'],
+  ['Mouse com fio LEY1504',29.90,2,'informatica','mouse-fio-ley1504'],
+  ['Mouse pad com apoio em gel',19.90,3,'informatica','mousepad-gel-bmax-bm751'],
+  ['Película 3D',10.00,45,'utilidades',null],
+  ['Pilha AA pacote com 60 unidades CELL88003',6.90,15,'utilidades','pilha-aa-cell88003'],
+  ['Pilha AAA pacote com 60 unidades CELL88004',6.90,15,'utilidades','pilha-aaa-cell88004'],
+  ['Powerbank 10000 mAh BTE17',109.90,2,'carregadores','powerbank-10000-bte17'],
+  ['Relógio digital com LED KA-7049',49.90,1,'smartwatch',null],
+  ['Relógio digital multifuncional',49.90,1,'smartwatch',null],
+  ['Repetidor Wi-Fi 300 Mbps 2,4 GHz',59.90,1,'informatica',null],
+  ['Smartwatch W69 A10',119.90,2,'smartwatch','smartwatch-w69-a10'],
+  ['Suporte veicular universal CJ72',24.90,2,'carro','suporte-veicular-cj72'],
+  ['Taça e copo térmico de aço inoxidável 2 em 1',34.90,5,'utilidades','taca-copo-termico-2em1'],
+  ['Teclado e mouse sem fio LEY176',99.90,1,'informatica','kit-teclado-mouse-sem-fio-ley176'],
+].map(([name, price, quantity, sub, file], index) => ({
+  id: 1001 + index, cat:'acessorios', sub, name, specs:(SUBS.find(item => item[0] === sub) || [,'Acessório'])[1],
+  cond:'novo', price, tier:null, icon:'box', photo:file ? `assets/acessorios/${file}.webp` : null,
+  ficha:[['Condição','Novo']],
+}));
 const products = [
   IP(13, 'iPhone 18 Pro Max', 'iphone-18-pro-max', '256GB a 2TB', {featured:true}),
   IP(14, 'iPhone 18 Pro', 'iphone-18-pro', '256GB a 2TB', {featured:true}),
@@ -1323,7 +1472,7 @@ const products = [
   IP(36, 'iPhone 12 mini', 'iphone-12-mini', '64GB a 256GB'),
   IP(4, 'iPhone SE (3ª ger.)', 'iphone-se-3a-geracao', '64GB a 256GB'),
   ...XIAOMI,
-  ...ACESSORIOS,
+  ...STOCK_ITEMS,
 ];
 
 // ---- Desenho dos aparelhos (SVG gerado a partir dos dados, sem imagens externas) ----
@@ -1390,7 +1539,7 @@ function deviceSVG(p, uid){
   if (p.icon === 'charger') return chargerSVG(a, b, g);
   return phoneSVG(p, a, b, g);
 }
-const categories = [['todos','Todos'],['iphones','iPhones'],['xiaomi','Xiaomi'],['acessorios','Acessórios']];
+const categories = [['todos','Todos'],['iphones','iPhones'],['xiaomi','Xiaomi'],['acessorios','Acessórios'],['perfumes','Perfumes']];
 // Desenho usado quando o acessorio ainda nao tem foto propria
 const SUB_ICON = {
   charger:'<path d="M9 3v4M15 3v4"/><rect x="6" y="7" width="12" height="8" rx="2"/><path d="M12 15v3a3 3 0 0 0 3 3h2"/>',
@@ -1409,43 +1558,64 @@ function soonSVG(p){
 const condicoes = [['todas','Todas'],['novo','Novo'],['seminovo','Seminovo']];
 const precos = [['todas','Todas'],['baixa','Até R$ 3.000'],['media','R$ 3.000 a 6.000'],['alta','Acima de R$ 6.000']];
 const PAGE = 12;
-const state = {cat:'todos', sub:'todos', cond:'todas', preco:'todas', q:'', limit:PAGE};
+const paramsInicial = new URLSearchParams(location.search);
+const DEFAULT_CATEGORY='mais-vendidos';
+const state = {cat:paramsInicial.get('categoria')||(paramsInicial.get('q')?'todos':DEFAULT_CATEGORY), sub:paramsInicial.get('tipo')||'todos', cond:condicoes.some(([id])=>id===paramsInicial.get('condicao'))?paramsInicial.get('condicao'):'todas', preco:precos.some(([id])=>id===paramsInicial.get('preco'))?paramsInicial.get('preco'):'todas', q:paramsInicial.get('q')||'', limit:PAGE};
+const useBestSellersByDefault=state.cat===DEFAULT_CATEGORY;
+let bestSellerIds=[];
+let bestSellerRank=new Map();
 const fmtPrice = (p) => p == null ? 'Sob consulta' : 'R$ ' + p.toLocaleString('pt-BR');
+const cartKey='duke-tech-cart-v1';
+let cart=(()=>{try{return JSON.parse(localStorage.getItem(cartKey)||'[]').filter(x=>x&&typeof x.id==='string'&&Number.isInteger(x.qty)&&x.qty>0)}catch{return []}})();
+function updateShopURL(){const u=new URL(location.href);for(const [key,value,defaultValue] of [['q',state.q,''],['categoria',state.cat,DEFAULT_CATEGORY],['tipo',state.sub,'todos'],['condicao',state.cond,'todas'],['preco',state.preco,'todas']])value!==defaultValue?u.searchParams.set(key,value):u.searchParams.delete(key);history.replaceState({},'',u)}
+function updateCart(){localStorage.setItem(cartKey,JSON.stringify(cart));const n=cart.reduce((s,x)=>s+x.qty,0);document.getElementById('cartCount').textContent=n;document.getElementById('cartOpen').setAttribute('aria-label',`Abrir sacola, ${n} ${n===1?'item':'itens'}`);const items=document.getElementById('cartItems');items.innerHTML=cart.map(x=>`<div class="cart-row"><b>${esc(x.name)}</b><small>${x.qty} × ${esc(x.price==null?'Sob consulta':fmtPrice(x.price))}</small><button type="button" data-remove-cart="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">Remover</button></div>`).join('');document.getElementById('cartEmpty').hidden=cart.length>0;document.getElementById('cartWhatsapp').disabled=!cart.length}
+function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p||!p.stockBacked)return;const item=cart.find(x=>x.id===String(p.id));if(item)item.qty++;else cart.push({id:String(p.id),name:p.name,price:p.price,qty:1});updateCart();document.getElementById('cartOpen').focus()}
 
 const interestMsg = (p) => p.price == null
   ? `Olá! Quero saber preço e disponibilidade do ${p.name}.`
   : `Olá! Tenho interesse no ${p.name} (${p.specs}). Ainda está disponível?`;
 const condLabel = (p) => ({novo:'Novo', seminovo:'Seminovo'})[p.cond] || 'Consulte';
 const isAcc = (p) => p.cat === 'acessorios';
-const deviceVisual = (p, uid) => p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async">` : isAcc(p) ? soonSVG(p) : deviceSVG(p, uid);
+const isGeneralMerch = (p) => isAcc(p) || p.cat === 'perfumes' || p.cat.startsWith('custom-');
+const deviceVisual = (p, uid) => p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async">` : isGeneralMerch(p) ? soonSVG(p) : deviceSVG(p, uid);
 // photo = recorte sem fundo (iPhones) · pic = foto com fundo/embalagem (acessorios) · soon = sem foto ainda
-const deviceKind = (p) => isAcc(p) ? (p.photo ? 'pic' : 'soon') : (p.photo ? 'photo' : p.icon);
+const deviceKind = (p) => isGeneralMerch(p) ? (p.photo ? 'pic' : 'soon') : (p.photo ? 'photo' : p.icon);
 
 function cardHTML(p){
   return `<article class="card">
-    <button type="button" class="thumb${deviceKind(p) === 'pic' ? ' light' : ''}" data-open="${p.id}" aria-label="Ver detalhes do ${esc(p.name)}"><span class="tag ${p.cond}">${condLabel(p)}</span><div class="thumb-dev" data-kind="${deviceKind(p)}">${deviceVisual(p, 'c' + p.id)}</div><span class="thumb-hint" aria-hidden="true">Ver detalhes</span></button>
+    <button type="button" class="thumb${deviceKind(p) === 'pic' ? ' light' : ''}${p.photo ? ' has-photo' : ''}" data-open="${p.id}" aria-label="Ver detalhes do ${esc(p.name)}"><span class="tag ${p.cond}">${condLabel(p)}</span><div class="thumb-dev" data-kind="${deviceKind(p)}">${deviceVisual(p, 'c' + p.id)}</div><span class="thumb-hint" aria-hidden="true">Ver detalhes</span></button>
     <h3><button type="button" class="card-title" data-open="${p.id}">${esc(p.name)}</button></h3>
     <p class="specs">${esc(p.specs)}</p>
     <p class="price${p.price == null ? ' consulta' : ''}">${fmtPrice(p.price)}</p>
     <p class="pay">${p.price == null ? 'Preço e condição pelo WhatsApp' : 'Pix, cartão ou parcelado'}</p>
     <a class="btn btn-wa" href="${waLink(interestMsg(p))}" target="_blank" rel="noopener">${p.price == null ? 'Consultar no WhatsApp' : 'Chamar no WhatsApp'}</a>
+    ${p.stockBacked ? `<button class="cart-add" type="button" data-add-cart="${esc(p.id)}">Adicionar à sacola</button>` : ''}
   </article>`;
 }
 function optHTML(type, list){
   return list.map(([id,label]) => {
-    const n = type==='sub' ? (id==='todos' ? products.filter(isAcc).length : products.filter(p=>p.sub===id).length) : null;
+    const n = type==='sub' ? (id==='todos' ? products.filter(p=>state.cat==='perfumes'?p.cat==='perfumes':isAcc(p)).length : products.filter(p=>p.sub===id&&(state.cat==='perfumes'?p.cat==='perfumes':isAcc(p))).length) : null;
     return `<button type="button" class="opt" data-type="${type}" data-val="${id}" aria-pressed="${state[type]===id}"><span>${label}</span>${n!==null?`<span class="n">${n}</span>`:''}</button>`;
   }).join('');
 }
 function renderFilters(){
   // abas: Todos / iPhones / Acessorios (aba sem produto fica oculta)
-  document.getElementById('catTabs').innerHTML = categories.filter(([id]) => id === 'todos' || products.some(p => p.cat === id)).map(([id,label]) => {
-    const n = id === 'todos' ? products.length : products.filter(p => p.cat === id).length;
+  const dynamicCategories=[...new Map(products.filter(p=>p.cat.startsWith('custom-')).map(p=>[p.cat,p.categoryLabel||'Outros produtos'])).entries()].map(([id,label])=>[id,label]);
+  document.getElementById('catTabs').innerHTML = [['mais-vendidos','Mais vendidos'],...categories.filter(([id]) => id === 'todos' || products.some(p => p.cat === id)),...dynamicCategories].map(([id,label]) => {
+    const n = id === 'todos' ? products.length : id === 'mais-vendidos' ? bestSellerIds.length : products.filter(p => p.cat === id).length;
     return `<button type="button" class="cat-tab" data-cat="${id}" aria-pressed="${state.cat===id}">${label}<span>${n}</span></button>`;
   }).join('');
-  // "Tipo" so aparece na aba Acessorios
-  document.getElementById('filterSub').innerHTML = optHTML('sub', [['todos','Todos os tipos'], ...SUBS.filter(([id]) => products.some(p => p.sub === id)).map(([id,label]) => [id,label])]);
-  document.getElementById('filterSub').parentElement.hidden = state.cat !== 'acessorios';
+  // Subcategorias visíveis acima do catálogo para acessórios e perfumes.
+  const customSubcategories=[...new Map(products.filter(p=>p.cat===state.cat&&String(p.sub||'').startsWith('custom:')).map(p=>[p.sub,p.subLabel||p.categoryLabel||'Outros'])).entries()].map(([id,label])=>[id,label]);
+  const subcategorySet=state.cat==='perfumes'?[...PERFUME_TYPES,...customSubcategories]:SUBS.map(([id,label])=>[id,label]);
+  const relevantCat=state.cat==='perfumes'?'perfumes':'acessorios';
+  const relevantSubcats=subcategorySet.filter(([id])=>products.some(p=>p.cat===relevantCat&&p.sub===id));
+  const collectionFilter=document.getElementById('collectionFilter');
+  collectionFilter.hidden=!['acessorios','perfumes'].includes(state.cat)||!relevantSubcats.length;
+  document.getElementById('collectionFilterLabel').textContent=state.cat==='perfumes'?'Perfumes':'Acessórios';
+  document.getElementById('collectionSubcats').innerHTML=collectionFilter.hidden?'':optHTML('sub', [['todos',state.cat==='perfumes'?'Todos os perfumes':'Todos os acessórios'], ...relevantSubcats]);
+  document.getElementById('filterSub').parentElement.hidden = true;
+  document.getElementById('filterSub').innerHTML = '';
   document.getElementById('filterCondicao').innerHTML = optHTML('cond', condicoes);
   document.getElementById('filterPreco').innerHTML = optHTML('preco', precos);
   // sem nenhum produto com condicao/preco definidos, esses filtros so mostrariam lista vazia: ficam ocultos
@@ -1460,13 +1630,24 @@ function renderGrid(){
   const grid = document.getElementById('productGrid'), empty = document.getElementById('emptyState');
   const q = norm(state.q.trim());
   const list = products.filter(p =>
-    (state.cat==='todos' || p.cat===state.cat) &&
-    (state.cat!=='acessorios' || state.sub==='todos' || p.sub===state.sub) &&
+    (state.cat==='todos' || state.cat==='mais-vendidos' ? state.cat!=='mais-vendidos' || bestSellerRank.has(String(p.id)) : p.cat===state.cat) &&
+    (!['acessorios','perfumes'].includes(state.cat) || state.sub==='todos' || p.sub===state.sub) &&
     (state.cond==='todas' || p.cond===state.cond) &&
     (state.preco==='todas' || p.tier===state.preco) &&
-    (!q || norm(p.name + ' ' + p.specs).includes(q)));
+    (state.cat!=='perfumes' || p.cat==='perfumes') &&
+    (!q || norm(p.name + ' ' + p.specs + ' ' + (p.sub||'') + ' ' + (p.brand||'') + ' ' + (p.compatibility||'')).includes(q)));
+  if(state.cat==='mais-vendidos')list.sort((a,b)=>(bestSellerRank.get(String(a.id))??Infinity)-(bestSellerRank.get(String(b.id))??Infinity));
   const shown = list.slice(0, state.limit);
   grid.innerHTML = shown.map(cardHTML).join('');
+  grid.querySelectorAll('.thumb.has-photo img').forEach(image => image.addEventListener('error', () => {
+    const thumb = image.closest('.thumb'), visual = image.closest('.thumb-dev');
+    const product = products.find(item => String(item.id) === String(thumb?.dataset.open));
+    if (!thumb || !visual || !product) return;
+    thumb.classList.remove('has-photo');
+    thumb.classList.add('light');
+    visual.dataset.kind = 'soon';
+    visual.innerHTML = soonSVG(product);
+  }, { once: true }));
   empty.style.display = list.length ? 'none' : 'block';
   document.getElementById('count').textContent = list.length + (list.length === 1 ? ' item' : ' itens');
   const more = document.getElementById('moreBtn'), rest = list.length - shown.length;
@@ -1475,13 +1656,14 @@ function renderGrid(){
 }
 document.querySelector('.filters').addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
-  state[b.dataset.type] = b.dataset.val; state.limit = PAGE;
+  state[b.dataset.type] = b.dataset.val; state.limit = PAGE; updateShopURL();
   renderFilters(); renderGrid();
   document.querySelector(`.opt[data-type="${b.dataset.type}"][data-val="${b.dataset.val}"]`)?.focus();
 });
+document.getElementById('collectionSubcats').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;state.sub=b.dataset.val;state.limit=PAGE;updateShopURL();renderFilters();renderGrid();document.querySelector(`#collectionSubcats .opt[data-val="${state.sub}"]`)?.focus()});
 document.getElementById('catTabs').addEventListener('click', e => {
   const b = e.target.closest('.cat-tab'); if (!b) return;
-  state.cat = b.dataset.cat; state.sub = 'todos'; state.limit = PAGE;
+  state.cat = b.dataset.cat; state.sub = 'todos'; state.limit = PAGE; if(state.cat==='mais-vendidos'){state.cond='todas';state.preco='todas'} updateShopURL();
   renderFilters(); renderGrid();
   document.querySelector(`.cat-tab[data-cat="${state.cat}"]`)?.focus();
 });
@@ -1493,47 +1675,94 @@ document.getElementById('moreBtn').addEventListener('click', () => {
 });
 renderFilters(); renderGrid();
 
+// Começa pela vitrine; busca, campanha e conteúdo institucional ficam depois dos produtos.
+document.querySelector('.storefront-intro').before(document.getElementById('produtos'));
+// A campanha termina automaticamente na data configurada aqui (formato YYYY-MM-DD).
+const CAMPAIGN_END_DATE='2026-12-31';
+if(new Date(`${CAMPAIGN_END_DATE}T23:59:59-03:00`)<new Date()){document.querySelector('#campaignBanner .eyebrow').textContent='Novidades na Duke Tech';document.querySelector('#campaignBanner h1').textContent='Tecnologia para sua rotina.';document.querySelector('#campaignBanner p:not(.eyebrow)').textContent='Encontre smartphones, acessórios e presentes com atendimento de perto.'}
+
+// Busca persistente, filtros compartilháveis e atalhos de coleções.
+const storeQuery=document.getElementById('storeQuery'), catalogQuery=document.getElementById('q');storeQuery.value=catalogQuery.value=state.q;
+function applyQuery(value){if(state.cat===DEFAULT_CATEGORY)state.cat='todos';state.q=value;state.limit=PAGE;storeQuery.value=catalogQuery.value=value;renderFilters();renderGrid();updateShopURL()}
+document.getElementById('storeSearch').addEventListener('submit',e=>{e.preventDefault();applyQuery(storeQuery.value);document.getElementById('produtos').scrollIntoView({behavior:'smooth'});catalogQuery.focus({preventScroll:true})});
+storeQuery.addEventListener('input',()=>applyQuery(storeQuery.value));
+catalogQuery.addEventListener('input',()=>applyQuery(catalogQuery.value));
+document.querySelector('.shop-shortcuts').addEventListener('click',e=>{const a=e.target.closest('[data-shop-category]');if(!a)return;e.preventDefault();state.cat=a.dataset.shopCategory;state.sub='todos';state.limit=PAGE;renderFilters();renderGrid();updateShopURL();document.getElementById('produtos').scrollIntoView({behavior:'smooth'})});
+document.getElementById('cartOpen').addEventListener('click',()=>document.getElementById('cartDialog').showModal());document.getElementById('cartClose').addEventListener('click',()=>document.getElementById('cartDialog').close());
+document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-remove-cart]');if(b){cart=cart.filter(x=>x.id!==b.dataset.removeCart);updateCart()}});
+document.getElementById('productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add-cart]');if(b){e.stopPropagation();addToCart(b.dataset.addCart)}});
+document.getElementById('cartWhatsapp').addEventListener('click',async()=>{if(!cart.length)return;const button=document.getElementById('cartWhatsapp');button.disabled=true;button.textContent='Conferindo disponibilidade…';try{const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_catalog_products_gallery`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${SUPABASE_ANON_KEY}`},body:'{}'});if(!response.ok)throw new Error();const rows=await response.json(),live=new Map(rows.map(r=>[String(r.id),r]));const removed=cart.filter(x=>!live.has(x.id));let changed=false;cart=cart.filter(x=>live.has(x.id)).map(x=>{const row=live.get(x.id),name=String(row.name||x.name),price=Number(row.sale_price||0);if(name!==x.name||price!==x.price)changed=true;return {...x,name,price}});updateCart();if(removed.length||changed){button.textContent=removed.length?'Revise os itens sem estoque':'Preço atualizado — confira a sacola';setTimeout(()=>button.textContent='Continuar pelo WhatsApp',2500);return}const message='Olá! Quero consultar estes produtos e confirmar preço e disponibilidade:\n'+cart.map(x=>`• ${x.qty}x ${x.name}`).join('\n')+'\n\nAinda estão disponíveis para retirada na loja?';location.href=waLink(message)}catch{button.textContent='Não foi possível atualizar o estoque';setTimeout(()=>button.textContent='Tentar novamente pelo WhatsApp',2200)}finally{setTimeout(()=>{if(document.getElementById('cartDialog').open){button.disabled=!cart.length;button.textContent='Continuar pelo WhatsApp'}},2600)}});
+updateCart();
+
 // ---- Janela de detalhes do produto ----
-const CAT_NAME = {iphones:'iPhone', xiaomi:'Xiaomi', android:'Android', notebooks:'Notebook', acessorios:'Acessório', eletronicos:'Eletrônico', smartwatches:'Smartwatch'};
+const CAT_NAME = {iphones:'iPhone', xiaomi:'Xiaomi', android:'Android', notebooks:'Notebook', acessorios:'Acessório', perfumes:'Perfume', eletronicos:'Eletrônico', smartwatches:'Smartwatch'};
 const pd = document.getElementById('pd');
-let pdUid = 0, pdOpener = null;
-function openProduct(id, opener){
-  const p = products.find(x => x.id === +id);
+let pdUid = 0, pdOpener = null, pdCurrentProduct = null, pdPhotoIndex = 0;
+function renderProductPhotos(index = 0){
+  const p = pdCurrentProduct;
+  if (!p) return;
+  const photos = Array.isArray(p.photos) && p.photos.length ? p.photos : p.photo ? [p.photo] : [];
+  const $ = (k) => document.getElementById(k);
+  pdPhotoIndex = photos.length ? (index + photos.length) % photos.length : 0;
+  const img = $('pdImg');
+  img.dataset.kind = deviceKind(p);
+  img.innerHTML = photos.length
+    ? `<img src="${esc(photos[pdPhotoIndex])}" alt="Foto ${pdPhotoIndex + 1} de ${photos.length} de ${esc(p.name)}" decoding="async">`
+    : isGeneralMerch(p) ? soonSVG(p) : deviceSVG(p, 'pd' + (++pdUid));
+  const gallery = $('pdGallery');
+  gallery.hidden = photos.length < 2;
+  $('pdPhotoCount').textContent = `${pdPhotoIndex + 1} / ${photos.length}`;
+  $('pdPhotoThumbs').hidden = photos.length < 2;
+  $('pdPhotoThumbs').innerHTML = photos.length > 1 ? photos.map((url, photoIndex) => `<button type="button" class="pd-photo-thumb" data-photo-index="${photoIndex}" aria-label="Mostrar foto ${photoIndex + 1} de ${esc(p.name)}" aria-pressed="${photoIndex === pdPhotoIndex}"><img src="${esc(url)}" alt="" loading="lazy"></button>`).join('') : '';
+}
+function openProduct(id, opener, updateHistory = true){
+  const p = products.find(x => String(x.id) === String(id));
   if (!p || typeof pd.showModal !== 'function') return;
   const $ = (k) => document.getElementById(k);
   const subName = isAcc(p) ? (SUBS.find(s => s[0] === p.sub) || [,'Acessório'])[1] : null;
-  $('pdCat').textContent = `${subName || CAT_NAME[p.cat] || 'Produto'} · ${p.cond === 'consulta' ? 'Duke Tech' : condLabel(p)}`;
+  $('pdCat').textContent = `${p.subLabel || subName || p.categoryLabel || CAT_NAME[p.cat] || 'Produto'} · ${p.cond === 'consulta' ? 'Duke Tech' : condLabel(p)}`;
   $('pdName').textContent = p.name;
   $('pdSpecs').textContent = p.specs;
-  const img = $('pdImg');
-  img.dataset.kind = deviceKind(p);
-  img.innerHTML = p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}, imagem ilustrativa" decoding="async">` : isAcc(p) ? soonSVG(p) : deviceSVG(p, 'pd' + (++pdUid));
+  pdCurrentProduct = p;
+  renderProductPhotos(0);
   $('pdInfo').innerHTML = p.ficha && p.ficha.length
     ? p.ficha.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')
     : `<div class="muted"><dt>Ficha técnica</dt><dd>Ficha completa deste modelo disponível com a equipe pelo WhatsApp.</dd></div>`;
   $('pdNote').textContent = isAcc(p)
     ? (p.photo ? 'Imagem ilustrativa. Cor e modelo confirmados no atendimento.' : 'Foto do produto em breve. Cor e modelo confirmados no atendimento.')
+    : p.cat === 'perfumes' ? (p.photo ? 'Imagem do produto cadastrada pela equipe.' : 'Foto do produto em breve; confirme a apresentação com a equipe.')
     : 'Imagem ilustrativa do modelo. Cor, capacidade e condição confirmadas no atendimento.';
   $('pdPrice').textContent = fmtPrice(p.price);
-  $('pdPay').textContent = p.price == null ? (isAcc(p) ? 'Preço e disponibilidade informados pelo WhatsApp.' : 'Preço, cores e condição informados pelo WhatsApp.') : 'Pix, cartão ou parcelado. Valor confirmado no WhatsApp.';
+  $('pdPay').textContent = p.price == null ? (isAcc(p) || p.cat === 'perfumes' ? 'Preço e disponibilidade informados pelo WhatsApp.' : 'Preço, cores e condição informados pelo WhatsApp.') : 'Pix, cartão ou parcelado. Valor confirmado no WhatsApp.';
   const wa = $('pdWa');
   wa.href = waLink(interestMsg(p));
   wa.textContent = p.price == null ? 'Consultar no WhatsApp' : 'Quero esse';
   pdOpener = opener || document.activeElement;
+  const productUrl=new URL(location.href);productUrl.searchParams.set('produto',norm(p.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));if(updateHistory)history.pushState({product:p.name},'',productUrl);
+  document.title=`${p.name} | Duke Tech`;
+  document.querySelector('meta[name="description"]').content=`Consulte ${p.name} na Duke Tech. Confirme preço e disponibilidade pelo WhatsApp ou visite nossa loja.`;
   pd.showModal();
   document.documentElement.style.overflow = 'hidden';
   $('pdClose').focus();
 }
 pd.addEventListener('close', () => {
   document.documentElement.style.overflow = '';
+  const productUrl=new URL(location.href);productUrl.searchParams.delete('produto');history.replaceState({},'',productUrl);document.title='Duke Tech | Tecnologia, assistência e soluções';document.querySelector('meta[name="description"]').content='Smartphones novos e seminovos, assistência técnica especializada e software sob medida. Atendimento Duke Tech no Belvedere Shopping.';
   if (pdOpener && document.contains(pdOpener)) pdOpener.focus({preventScroll:true});
 });
 document.getElementById('pdClose').addEventListener('click', () => pd.close());
 pd.addEventListener('click', e => { if (e.target === pd) pd.close(); }); // clique fora da caixa fecha
+document.getElementById('pdPhotoPrev').addEventListener('click', () => renderProductPhotos(pdPhotoIndex - 1));
+document.getElementById('pdPhotoNext').addEventListener('click', () => renderProductPhotos(pdPhotoIndex + 1));
+document.getElementById('pdPhotoThumbs').addEventListener('click', e => {
+  const button = e.target.closest('[data-photo-index]');
+  if (button) renderProductPhotos(Number(button.dataset.photoIndex));
+});
 document.getElementById('pdVisit').addEventListener('click', () => pd.close());
 document.getElementById('productGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open, b);
 });
+window.addEventListener('popstate',()=>{if(pd.open)pd.close();const params=new URLSearchParams(location.search),slug=params.get('produto');if(slug){const p=products.find(x=>norm(x.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')===slug);if(p)openProduct(p.id,null,false)}else{state.q=params.get('q')||'';state.cat=params.get('categoria')||DEFAULT_CATEGORY;state.sub=params.get('tipo')||'todos';state.cond=condicoes.some(([id])=>id===params.get('condicao'))?params.get('condicao'):'todas';state.preco=precos.some(([id])=>id===params.get('preco'))?params.get('preco'):'todas';storeQuery.value=catalogQuery.value=state.q;renderFilters();renderGrid()}});
 
 // ---- Vitrine Duke (destaques com efeito 3D) ----
 (function(){
@@ -1821,6 +2050,78 @@ async function saveLead(d){
     entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); obs.unobserve(en.target); } });
   }, {threshold:0.12, rootMargin:'0px 0px -6% 0px'});
   items.forEach(el => obs.observe(el));
+})();
+</script>
+
+<script>
+// Produtos do admin substituem a lista antiga de estoque e aparecem com preço e foto atuais.
+(async function loadAdminCatalog(){
+  const legacyIds = new Set(STOCK_ITEMS.map(product => product.id));
+  const legacyNames = new Set(STOCK_ITEMS.map(product => norm(product.name)));
+  const legacyByName = new Map(STOCK_ITEMS.map(product => [norm(product.name), product]));
+  const removeLegacyStock = () => products.filter(product => !legacyIds.has(product.id) && !(product.cat === 'acessorios' && legacyNames.has(norm(product.name))));
+  const render = rows => {
+    const stockProducts = rows.map(row => {
+      const price = Number(row.sale_price || 0);
+      const legacy = legacyByName.get(norm(row.name));
+      const category = row.category || '';
+      const assignment = categoryAssignment(category, row.name, legacy);
+      const description = String(row.description || '').trim();
+      const photos = Array.isArray(row.image_urls) ? row.image_urls.filter(url => typeof url === 'string' && url.trim()) : [];
+      const coverPhoto = row.image_url || photos[0] || null;
+      return {
+        id: row.id,
+        stockBacked: true,
+        cat: assignment.cat,
+        sub: assignment.sub,
+        subLabel: assignment.subLabel,
+        categoryLabel: assignment.categoryLabel,
+        name: row.name,
+        brand: row.brand || '',
+        category: row.category || '',
+        color: row.color || '',
+        capacity: row.capacity || '',
+        compatibility: row.compatibility || row.model || '',
+        specs: [row.brand, row.color, row.capacity, row.category || legacy?.specs].filter(Boolean).join(' · ') || 'Produto Duke Tech',
+        cond: row.condition === 'used' || row.condition === 'refurbished' ? 'seminovo' : 'novo',
+        price,
+        tier: price <= 3000 ? 'baixa' : price <= 6000 ? 'media' : 'alta',
+        icon: 'box',
+        photo: coverPhoto,
+        photos: photos.length ? photos : coverPhoto ? [coverPhoto] : [],
+        ficha: description ? [['Descrição', description], ['Condição', row.condition === 'new' ? 'Novo' : row.condition === 'used' ? 'Seminovo' : 'Recondicionado']] : [['Condição', row.condition === 'new' ? 'Novo' : row.condition === 'used' ? 'Seminovo' : 'Recondicionado']],
+      };
+    });
+    products.splice(0, products.length, ...removeLegacyStock(), ...stockProducts);
+    document.getElementById('productSuggestions').innerHTML=products.map(p=>`<option value="${esc(p.name)}"></option>`).join('');
+    renderFilters();
+    renderGrid();
+    const requested=new URLSearchParams(location.search).get('produto');if(requested){const p=products.find(x=>norm(x.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')===requested);if(p)openProduct(p.id,null,false)}
+  };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+    const [response, bestSellersResponse] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_catalog_products_gallery`, { method: 'POST', signal: controller.signal, headers, body: '{}' }),
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_best_selling_product_ids`, { method: 'POST', signal: controller.signal, headers, body: '{}' }),
+    ]);
+    if (!response.ok) throw new Error('Catálogo público indisponível.');
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Resposta inválida do catálogo.');
+    if(bestSellersResponse.ok){const ranked=await bestSellersResponse.json();if(Array.isArray(ranked)){bestSellerIds=ranked.map(row=>String(row.product_id));bestSellerRank=new Map(bestSellerIds.map((id,index)=>[id,index]));}}
+    if(useBestSellersByDefault&&state.cat===DEFAULT_CATEGORY&&!bestSellerIds.length)state.cat='todos';
+    render(rows);
+  } catch {
+    // Mantém os aparelhos cadastrados manualmente e remove estoque estático desatualizado.
+    products.splice(0, products.length, ...removeLegacyStock());
+    if(useBestSellersByDefault&&state.cat===DEFAULT_CATEGORY)state.cat='todos';
+    document.getElementById('productSuggestions').innerHTML=products.map(p=>`<option value="${esc(p.name)}"></option>`).join('');
+    renderFilters();
+    renderGrid();
+  } finally {
+    clearTimeout(timeout);
+  }
 })();
 </script>
 
