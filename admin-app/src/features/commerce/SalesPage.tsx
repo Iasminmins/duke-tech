@@ -143,7 +143,7 @@ export function SalesPage() {
     setSavingReceipt(true); setReceivingError('');
     const { error: receiveError } = await supabase.rpc('receive_sale_payment', { p_sale_id: receivingSale.id, p_amount: amount, p_payment_method: receivingMethod });
     if (receiveError) { setReceivingError(receiveError.message || 'Não foi possível registrar o recebimento.'); setSavingReceipt(false); return; }
-    const { data, error: reloadError } = await supabase.from('payments').select('id,amount,due_date,paid_at').eq('sale_id', receivingSale.id).order('created_at');
+    const { data, error: reloadError } = await supabase.from('payments').select('id,amount,due_date,paid_at').eq('sale_id', receivingSale.id);
     if (reloadError) { setReceivingError('Recebimento registrado, mas não foi possível atualizar a tela. Atualize a página.'); setSavingReceipt(false); return; }
     setRows(previous => previous.map(row => row.id === receivingSale.id ? { ...row, payments: data as SalePayment[] } : row));
     setReceivingSale(null); setSavingReceipt(false); toast.success(`Recebimento de ${money(amount)} registrado.`);
