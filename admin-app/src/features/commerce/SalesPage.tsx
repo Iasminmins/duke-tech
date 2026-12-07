@@ -30,7 +30,7 @@ const saleProduct = (item: SaleItem | null) => item ? Array.isArray(item.product
 
 export function SalesPage() {
   const toast = useToast();
-  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [saleDate, setSaleDate] = useState(''); const [paymentDatesSale, setPaymentDatesSale] = useState<Sale | null>(null); const [paymentDates, setPaymentDates] = useState<Record<string, string>>({}); const [paymentDateError, setPaymentDateError] = useState(''); const [savingPaymentDates, setSavingPaymentDates] = useState(false); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [receivingSale, setReceivingSale] = useState<Sale | null>(null); const [receivingAmount, setReceivingAmount] = useState(''); const [receivingMethod, setReceivingMethod] = useState('pix'); const [receivingError, setReceivingError] = useState(''); const [savingReceipt, setSavingReceipt] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [receivedAmount, setReceivedAmount] = useState(''); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [saleDate, setSaleDate] = useState(''); const [paymentDatesSale, setPaymentDatesSale] = useState<Sale | null>(null); const [paymentDates, setPaymentDates] = useState<Record<string, string>>({}); const [paymentAmounts, setPaymentAmounts] = useState<Record<string, string>>({}); const [paymentDateError, setPaymentDateError] = useState(''); const [savingPaymentDates, setSavingPaymentDates] = useState(false); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [receivingSale, setReceivingSale] = useState<Sale | null>(null); const [receivingAmount, setReceivingAmount] = useState(''); const [receivingMethod, setReceivingMethod] = useState('pix'); const [receivingError, setReceivingError] = useState(''); const [savingReceipt, setSavingReceipt] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [receivedAmount, setReceivedAmount] = useState(''); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (!supabase) { setLoading(false); setError('Supabase não está configurado.'); return; }
     let active = true;
@@ -104,6 +104,7 @@ export function SalesPage() {
     if (!paidPayments.length) { toast.error('Esta venda ainda não tem recebimentos registrados.'); return; }
     setPaymentDatesSale(row);
     setPaymentDates(Object.fromEntries(paidPayments.map(item => [item.id!, localDayKey(item.paid_at)])));
+    setPaymentAmounts(Object.fromEntries(paidPayments.map(item => [item.id!, String(item.amount)])));
     setPaymentDateError('');
   }
 
@@ -112,26 +113,28 @@ export function SalesPage() {
     if (!supabase || !paymentDatesSale || savingPaymentDates) return;
     const paidPayments = salePayments(paymentDatesSale).filter(payment => payment.paid_at && payment.id);
     if (paidPayments.some(item => !paymentDates[item.id!])) { setPaymentDateError('Informe a data de cada recebimento.'); return; }
+    const amounts = paidPayments.map(item => Number(paymentAmounts[item.id!]));
+    if (amounts.some(amount => !Number.isFinite(amount) || amount <= 0)) { setPaymentDateError('Informe um valor maior que zero para cada recebimento.'); return; }
+    if (amounts.reduce((sum, amount) => sum + amount, 0) > Number(paymentDatesSale.total)) { setPaymentDateError('A soma dos recebimentos não pode superar o total da venda.'); return; }
     setSavingPaymentDates(true);
     setPaymentDateError('');
-    const { data, error: saveError } = await supabase.rpc('update_sale_payment_dates', {
+    const { data, error: saveError } = await supabase.rpc('update_sale_payments', {
       p_sale_id: paymentDatesSale.id,
-      p_payment_dates: paidPayments.map(item => ({ id: item.id, paid_date: paymentDates[item.id!] })),
+      p_payment_updates: paidPayments.map(item => ({ id: item.id, amount: Number(paymentAmounts[item.id!]), paid_date: paymentDates[item.id!] })),
     });
-    const updatedPayments = Array.isArray(data) ? data : [];
-    if (saveError || updatedPayments.length !== paidPayments.length) {
+    const updatedPayments = Array.isArray(data) ? data as SalePayment[] : [];
+    if (saveError || updatedPayments.length < paidPayments.length) {
       setPaymentDateError(saveError?.message || 'Não foi possível atualizar as datas de pagamento.');
       setSavingPaymentDates(false);
       return;
     }
-    const byId = new Map(updatedPayments.map((item: { id: string; paid_at: string }) => [item.id, item.paid_at]));
     setRows(previous => previous.map(row => row.id !== paymentDatesSale.id ? row : {
       ...row,
-      payments: salePayments(row).map(item => item.id && byId.has(item.id) ? { ...item, paid_at: byId.get(item.id)! } : item),
+      payments: updatedPayments,
     }));
     setPaymentDatesSale(null);
     setSavingPaymentDates(false);
-    toast.success('Data do recebimento atualizada; o gráfico diário foi recalculado.');
+    toast.success('Valores e datas dos recebimentos atualizados; o saldo pendente foi recalculado.');
   }
 
   async function saveReceipt(event: FormEvent) {
@@ -402,11 +405,11 @@ export function SalesPage() {
         <div className="actions"><button type="button" className="btn" onClick={() => setEditing(null)} disabled={saving}>Cancelar</button><button className="btn primary" disabled={saving}>{saving ? 'Salvando…' : 'Salvar alterações'}</button></div>
       </form>}
     </Drawer>
-    <Drawer open={Boolean(paymentDatesSale)} onClose={() => { if (!savingPaymentDates) setPaymentDatesSale(null); }} title={paymentDatesSale ? `Pagamentos da venda #${paymentDatesSale.number}` : 'Pagamentos'} description="Altere o dia em que cada valor foi recebido. O faturamento diário e os gráficos serão atualizados com estas datas.">
+    <Drawer open={Boolean(paymentDatesSale)} onClose={() => { if (!savingPaymentDates) setPaymentDatesSale(null); }} title={paymentDatesSale ? `Pagamentos da venda #${paymentDatesSale.number}` : 'Pagamentos'} description={paymentDatesSale ? `Edite os valores e as datas recebidos. O saldo em aberto será recalculado sobre o total de ${money(Number(paymentDatesSale.total))}.` : ''}>
       {paymentDatesSale && <form className="sale-edit-form" onSubmit={savePaymentDates}>
-        {salePayments(paymentDatesSale).filter(item => item.paid_at && item.id).map(item => <div className="form-grid" key={item.id}><div className="field"><label htmlFor={`payment-amount-${item.id}`}>Valor recebido</label><input id={`payment-amount-${item.id}`} className="input" value={money(Number(item.amount))} readOnly /></div><div className="field"><label htmlFor={`payment-date-${item.id}`}>Data do recebimento</label><input id={`payment-date-${item.id}`} className="input" type="date" value={paymentDates[item.id!] || ''} onChange={event => setPaymentDates(previous => ({ ...previous, [item.id!]: event.target.value }))} required /></div></div>)}
+        {salePayments(paymentDatesSale).filter(item => item.paid_at && item.id).map(item => <div className="form-grid" key={item.id}><div className="field"><label htmlFor={`payment-amount-${item.id}`}>Valor recebido</label><input id={`payment-amount-${item.id}`} className="input" type="number" min="0.01" step="0.01" value={paymentAmounts[item.id!] || ''} onChange={event => setPaymentAmounts(previous => ({ ...previous, [item.id!]: event.target.value }))} required /></div><div className="field"><label htmlFor={`payment-date-${item.id}`}>Data do recebimento</label><input id={`payment-date-${item.id}`} className="input" type="date" value={paymentDates[item.id!] || ''} onChange={event => setPaymentDates(previous => ({ ...previous, [item.id!]: event.target.value }))} required /></div></div>)}
         {paymentDateError && <div className="error" role="alert">{paymentDateError}</div>}
-        <div className="actions"><button type="button" className="btn" onClick={() => setPaymentDatesSale(null)} disabled={savingPaymentDates}>Cancelar</button><button className="btn primary" disabled={savingPaymentDates}>{savingPaymentDates ? 'Salvando…' : 'Salvar datas de pagamento'}</button></div>
+        <div className="actions"><button type="button" className="btn" onClick={() => setPaymentDatesSale(null)} disabled={savingPaymentDates}>Cancelar</button><button className="btn primary" disabled={savingPaymentDates}>{savingPaymentDates ? 'Salvando…' : 'Salvar pagamentos'}</button></div>
       </form>}
     </Drawer>
     <Drawer open={Boolean(receivingSale)} onClose={() => { if (!savingReceipt) setReceivingSale(null); }} title={receivingSale ? `Receber venda #${receivingSale.number}` : 'Receber venda'} description={receivingSale ? `Saldo pendente: ${money(Number(receivingSale.total) - saleReceived(receivingSale))}. Você pode receber tudo ou apenas uma parte agora.` : ''}>
