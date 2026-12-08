@@ -30,7 +30,7 @@ const saleProduct = (item: SaleItem | null) => item ? Array.isArray(item.product
 
 export function SalesPage() {
   const toast = useToast();
-  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [saleDate, setSaleDate] = useState(''); const [paymentDatesSale, setPaymentDatesSale] = useState<Sale | null>(null); const [paymentDates, setPaymentDates] = useState<Record<string, string>>({}); const [paymentAmounts, setPaymentAmounts] = useState<Record<string, string>>({}); const [paymentDateError, setPaymentDateError] = useState(''); const [savingPaymentDates, setSavingPaymentDates] = useState(false); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [receivingSale, setReceivingSale] = useState<Sale | null>(null); const [receivingAmount, setReceivingAmount] = useState(''); const [receivingMethod, setReceivingMethod] = useState('pix'); const [receivingError, setReceivingError] = useState(''); const [savingReceipt, setSavingReceipt] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [receivedAmount, setReceivedAmount] = useState(''); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<Sale[]>([]); const [products, setProducts] = useState<Product[]>([]); const [customers, setCustomers] = useState<Customer[]>([]); const [open, setOpen] = useState(false); const [editing, setEditing] = useState<Sale | null>(null); const [saleDate, setSaleDate] = useState(''); const [paymentDatesSale, setPaymentDatesSale] = useState<Sale | null>(null); const [paymentDates, setPaymentDates] = useState<Record<string, string>>({}); const [paymentAmounts, setPaymentAmounts] = useState<Record<string, string>>({}); const [paymentDateError, setPaymentDateError] = useState(''); const [savingPaymentDates, setSavingPaymentDates] = useState(false); const [observingSale, setObservingSale] = useState<Sale | null>(null); const [observationText, setObservationText] = useState(''); const [observationError, setObservationError] = useState(''); const [savingObservation, setSavingObservation] = useState(false); const [receivingSale, setReceivingSale] = useState<Sale | null>(null); const [receivingAmount, setReceivingAmount] = useState(''); const [receivingMethod, setReceivingMethod] = useState('pix'); const [receivingError, setReceivingError] = useState(''); const [savingReceipt, setSavingReceipt] = useState(false); const [productId, setProductId] = useState(''); const [customerId, setCustomerId] = useState(''); const [customerName, setCustomerName] = useState(''); const [dueDate, setDueDate] = useState(''); const [receivedAmount, setReceivedAmount] = useState(''); const [discount, setDiscount] = useState('0'); const [quantity, setQuantity] = useState('1'); const [unitPrice, setUnitPrice] = useState(''); const [cartItems, setCartItems] = useState<SaleDraftItem[]>([]); const [notes, setNotes] = useState(''); const [payment, setPayment] = useState('pix'); const [error, setError] = useState(''); const [saving, setSaving] = useState(false); const [methodView, setMethodView] = useState<'bar' | 'pie'>('bar'); const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (!supabase) { setLoading(false); setError('Supabase não está configurado.'); return; }
     let active = true;
@@ -179,14 +179,17 @@ export function SalesPage() {
         const availableProduct = products.find(item => item.id === id);
         if (!availableProduct || amount > availableProduct.quantity) { setError(`Estoque insuficiente para ${availableProduct?.name || 'um dos produtos'}. Atualize a quantidade e tente novamente.`); return; }
       }
-      const total = normalizedItems.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
+      const subtotal = normalizedItems.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
+      const discountAmount = Math.round(Number(discount || 0) * 100) / 100;
+      if (!Number.isFinite(discountAmount) || discountAmount < 0 || discountAmount >= subtotal && subtotal > 0) { setError('O desconto deve ser menor que o subtotal da venda.'); return; }
+      const total = Math.round((subtotal - discountAmount) * 100) / 100;
       const received = payment === 'pay_later' ? 0 : (receivedAmount === '' ? total : Number(receivedAmount));
       const outstanding = Math.round((total - received) * 100) / 100;
       const payLater = outstanding > 0;
       if (!Number.isFinite(received) || received < 0 || received > total) { setError('O valor recebido deve estar entre R$ 0,00 e o total da venda.'); return; }
       if (payLater && !customerName.trim() && !customerId) { setError('Informe o cliente para identificar a venda com saldo pendente.'); return; }
       setSaving(true); setError('');
-      const { data, error: saleError } = await supabase.rpc('create_sale_with_items_and_notes_partial', {
+      const { data, error: saleError } = await supabase.rpc('create_sale_with_discount', {
         p_items: normalizedItems,
         p_customer_id: customerId || null,
         p_payment_method: total === 0 ? 'other' : payment === 'pay_later' ? 'other' : payment,
@@ -194,6 +197,7 @@ export function SalesPage() {
         p_due_date: payLater ? dueDate || null : null,
         p_received_amount: total === 0 ? 0 : received,
         p_notes: notes.trim() || null,
+        p_discount: discountAmount,
       });
       const created = Array.isArray(data) ? data[0] : data;
       if (saleError || !created) {
@@ -208,13 +212,13 @@ export function SalesPage() {
         const productInfo = products.find(productItem => productItem.id === item.product_id)!;
         return { product_id: item.product_id, quantity: item.quantity, unit_price: item.unit_price, products: { name: productInfo.name, variant_label: productInfo.variant_label } };
       });
-      setRows(prev => [{ ...created, total: Number(created.total), payment_method: payment === 'pay_later' ? null : payment, notes: notes.trim() || null, customer_id: customerId || null, customer_name: customerName.trim() || null, customers: customer || null, sale_items: saleItems, payments: total > 0 ? [...(received > 0 ? [{ amount: received, due_date: null, paid_at: new Date().toISOString() }] : []), ...(outstanding > 0 ? [{ amount: outstanding, due_date: dueDate || null, paid_at: null }] : [])] : [] } as Sale, ...prev]);
+      setRows(prev => [{ ...created, total: Number(created.total), discount: discountAmount, payment_method: payment === 'pay_later' ? null : payment, notes: notes.trim() || null, customer_id: customerId || null, customer_name: customerName.trim() || null, customers: customer || null, sale_items: saleItems, payments: total > 0 ? [...(received > 0 ? [{ amount: received, due_date: null, paid_at: new Date().toISOString() }] : []), ...(outstanding > 0 ? [{ amount: outstanding, due_date: dueDate || null, paid_at: null }] : [])] : [] } as Sale, ...prev]);
       setProducts(prev => prev.map(productInfo => {
         const sold = productTotals.get(productInfo.id) || 0;
         return sold ? { ...productInfo, quantity: productInfo.quantity - sold } : productInfo;
       }));
-      setOpen(false); setProductId(''); setCustomerId(''); setCustomerName(''); setDueDate(''); setQuantity('1'); setUnitPrice(''); setCartItems([]); setNotes('');
-      toast.success(total === 0 ? 'Brinde registrado e estoque atualizado.' : payLater ? `${money(received)} recebido; saldo de ${money(outstanding)} ficou pendente.` : `Venda de ${money(total)} registrada e lançada no financeiro.`);
+      setOpen(false); setProductId(''); setCustomerId(''); setCustomerName(''); setDueDate(''); setQuantity('1'); setUnitPrice(''); setCartItems([]); setNotes(''); setDiscount('0');
+      toast.success(total === 0 ? 'Brinde registrado e estoque atualizado.' : discountAmount > 0 ? `Venda com desconto de ${money(discountAmount)} registrada por ${money(total)}.` : payLater ? `${money(received)} recebido; saldo de ${money(outstanding)} ficou pendente.` : `Venda de ${money(total)} registrada e lançada no financeiro.`);
       setSaving(false); return;
     }
     const product = products.find(item => item.id === productId) || (editing && itemBeforeEdit?.product_id === productId
@@ -312,7 +316,9 @@ export function SalesPage() {
   const receivedSales = rows.filter(row => saleReceived(row) > 0 || Number(row.total) === 0);
   const revenue = receivedSales.reduce((sum, row) => sum + Math.min(Number(row.total), saleReceived(row)), 0);
   const average = receivedSales.length ? revenue / receivedSales.length : 0;
-  const draftTotal = cartItems.reduce((sum, item) => sum + Number(item.quantity) * (Number(item.unit_price) || 0), 0);
+  const draftSubtotal = cartItems.reduce((sum, item) => sum + Number(item.quantity) * (Number(item.unit_price) || 0), 0);
+  const draftDiscount = Math.min(Math.max(0, Number(discount) || 0), Math.max(0, draftSubtotal - 0.01));
+  const draftTotal = Math.round((draftSubtotal - draftDiscount) * 100) / 100;
   const byMethod = useMemo(() => {
     const map = new Map<string, number>();
     receivedSales.forEach(row => { if (!row.payment_method) return; const key = row.payment_method; map.set(key, (map.get(key) || 0) + Math.min(Number(row.total), saleReceived(row))); });
@@ -335,14 +341,14 @@ export function SalesPage() {
   }, [receivedSales]);
 
   return <section className="content">
-    <div className="page-toolbar-top"><span className="page-toolbar-count">{`${paidSales.length} ${paidSales.length === 1 ? 'venda paga' : 'vendas pagas'}${rows.length > paidSales.length ? ` · ${rows.length - paidSales.length} fiado(s) aguardando pagamento` : ''}`}</span><button className="btn primary" onClick={() => { setEditing(null); setReceivedAmount(''); setOpen(value => !value); setError(''); }}>+ Nova venda</button></div>
+    <div className="page-toolbar-top"><span className="page-toolbar-count">{`${paidSales.length} ${paidSales.length === 1 ? 'venda paga' : 'vendas pagas'}${rows.length > paidSales.length ? ` · ${rows.length - paidSales.length} fiado(s) aguardando pagamento` : ''}`}</span><button className="btn primary" onClick={() => { if (!open) { setEditing(null); setReceivedAmount(''); setDiscount('0'); setCartItems([]); setProductId(''); setQuantity('1'); setUnitPrice(''); setNotes(''); } setOpen(value => !value); setError(''); }}>+ Nova venda</button></div>
     <div className="module-overview">
       <KpiCard icon="wallet" tone="blue" label="Faturamento recebido" value={money(revenue)} note={`${paidSales.length} venda(s) pagas`} />
       <KpiCard icon="wallet" tone="red" label="Fiados em aberto" value={money(outstandingTotal)} note={`${unpaidSales.length} venda(s) aguardando pagamento`} />
       <KpiCard icon="cart" tone="violet" label="Ticket médio" value={money(average)} note="Por venda" />
       <KpiCard icon="chart" tone="green" label="Forma mais usada" value={byMethod.length ? methods[byMethod[0][0] as keyof typeof methods] || 'Outro' : '—'} note={byMethod.length ? money(byMethod[0][1]) : 'Sem dados'} />
     </div>
-    <section className="panel" style={{ marginBottom: 16 }}><header className="panel-header"><div><h3>Fiados aguardando pagamento</h3><p className="muted">Saldo pendente: {money(outstandingTotal)}</p></div><span className="badge amber">{unpaidSales.length} em aberto</span></header>{loading ? <div className="empty">Carregando vendas pendentes…</div> : unpaidSales.length ? <div className="table-wrap"><table className="table"><thead><tr><th>Nº</th><th>Cliente</th><th>Valor da venda</th><th>Já recebido</th><th>Falta receber</th><th>Data</th></tr></thead><tbody>{unpaidSales.slice(0, 8).map(row => { const customer = row.customer_name || (Array.isArray(row.customers) ? row.customers[0]?.full_name : row.customers?.full_name) || 'Venda balcão'; const received = saleReceived(row); return <tr key={row.id}><td>#{row.number}</td><td>{customer}</td><td>{money(row.total)}</td><td>{money(received)}</td><td><strong>{money(Math.max(0, Number(row.total) - received))}</strong></td><td>{new Date(row.created_at).toLocaleDateString('pt-BR')}</td></tr>; })}</tbody></table></div> : <div className="empty">Nenhum fiado pendente.</div>}</section>
+    <section className="panel" style={{ marginBottom: 16 }}><header className="panel-header"><div><h3>Fiados aguardando pagamento</h3><p className="muted">Saldo pendente: {money(outstandingTotal)}</p></div><span className="badge amber">{unpaidSales.length} em aberto</span></header>{loading ? <div className="empty">Carregando vendas pendentes…</div> : unpaidSales.length ? <div className="table-wrap"><table className="table"><thead><tr><th>Nº</th><th>Cliente</th><th>Valor da venda</th><th>Já recebido</th><th>Falta receber</th><th>Data</th><th>Ações</th></tr></thead><tbody>{unpaidSales.slice(0, 8).map(row => { const customer = row.customer_name || (Array.isArray(row.customers) ? row.customers[0]?.full_name : row.customers?.full_name) || 'Venda balcão'; const received = saleReceived(row); const outstanding = Math.max(0, Number(row.total) - received); return <tr key={row.id}><td>#{row.number}</td><td>{customer}</td><td>{money(row.total)}</td><td>{money(received)}</td><td><strong>{money(outstanding)}</strong></td><td>{new Date(row.created_at).toLocaleDateString('pt-BR')}</td><td><button type="button" className="btn" onClick={() => { setReceivingSale(row); setReceivingAmount(outstanding.toFixed(2)); setReceivingMethod(row.payment_method || 'pix'); setReceivingError(''); }}>Receber restante</button></td></tr>; })}</tbody></table></div> : <div className="empty">Nenhum fiado pendente.</div>}</section>
     {open && <form className="form-card" onSubmit={submit}>
       <h3>Nova venda</h3>
       <div className="form-grid">
@@ -359,7 +365,11 @@ export function SalesPage() {
           <strong>{money(amount * (Number.isFinite(price) ? price : 0))}</strong>
           <button type="button" className="btn" aria-label={`Remover ${product?.name || 'produto'} da venda`} onClick={() => setCartItems(previous => previous.filter(cartItem => cartItem.product_id !== item.product_id))}>Remover</button>
         </div>; })}
-        <div className="sale-cart-total"><span>Total</span><strong>{money(draftTotal)}</strong></div>
+        <div className="sale-cart-summary">
+          <div><span>Subtotal</span><strong>{money(draftSubtotal)}</strong></div>
+          <label htmlFor="sale-discount">Desconto para o cliente (R$)<input id="sale-discount" className="input" type="number" min="0" max={Math.max(0, draftSubtotal - 0.01)} step="0.01" value={discount} onChange={event => setDiscount(event.target.value)} /></label>
+          <div className="sale-cart-total"><span>Total com desconto</span><strong>{money(draftTotal)}</strong></div>
+        </div>
       </div>}
       <div className="form-grid" style={{ marginTop: 16 }}>
         {draftTotal === 0 && cartItems.length > 0 ? <>
@@ -374,7 +384,7 @@ export function SalesPage() {
         <div className="field full"><label htmlFor="sale-notes">Observação <span className="muted">(opcional)</span></label><textarea id="sale-notes" className="textarea" rows={3} maxLength={1000} placeholder="Ex.: Brinde por parceria — modelo entregue: iPhone 15 Pro" value={notes} onChange={event => setNotes(event.target.value)} /></div>
       </div>
       {error && <div className="error" role="alert">{error}</div>}
-      <div className="actions"><button type="button" className="btn" onClick={() => { setOpen(false); setCartItems([]); setUnitPrice(''); setNotes(''); setReceivedAmount(''); setError(''); }}>Cancelar</button><button className="btn primary" disabled={saving || cartItems.length === 0}>{saving ? 'Salvando…' : 'Finalizar venda'}</button></div>
+      <div className="actions"><button type="button" className="btn" onClick={() => { setOpen(false); setCartItems([]); setUnitPrice(''); setNotes(''); setReceivedAmount(''); setDiscount('0'); setError(''); }}>Cancelar</button><button className="btn primary" disabled={saving || cartItems.length === 0}>{saving ? 'Salvando…' : `Finalizar venda · ${money(draftTotal)}`}</button></div>
     </form>}
 
     <div className="dashboard-grid secondary-grid">
