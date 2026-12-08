@@ -11,9 +11,9 @@ import { localDayKey } from '../../lib/dateUtils';
 import { fetchAllPages } from '../../lib/fetchAllPages';
 import '../../styles/sale-payment-date.css';
 
-type Product = { id: string; name: string; sale_price: number; quantity: number };
+type Product = { id: string; name: string; sale_price: number; quantity: number; variant_group_id?: string | null; variant_label?: string | null };
 type Customer = { id: string; full_name: string };
-type SaleProduct = { name: string; active?: boolean; archived_at?: string | null };
+type SaleProduct = { name: string; variant_label?: string | null; active?: boolean; archived_at?: string | null };
 type SaleItem = { product_id: string; quantity: number; unit_price: number; products?: SaleProduct | SaleProduct[] | null };
 type SalePayment = { id?: string; amount: number; due_date: string | null; paid_at: string | null };
 type SaleDraftItem = { product_id: string; quantity: string; unit_price: string };
@@ -36,8 +36,8 @@ export function SalesPage() {
     let active = true;
     const client = supabase;
     Promise.all([
-      fetchAllPages<Sale>((from, to) => client.from('sales').select('id,number,total,discount,payment_method,customer_id,customer_name,work_order_id,work_orders(number),notes,created_at,customers(full_name),sale_items(product_id,quantity,unit_price,products(name,active,archived_at)),payments(id,amount,due_date,paid_at)').is('cancelled_at', null).order('created_at', { ascending: false }).range(from, to)),
-      client.from('products').select('id,name,sale_price,quantity').eq('active', true).is('archived_at', null).order('name'),
+      fetchAllPages<Sale>((from, to) => client.from('sales').select('id,number,total,discount,payment_method,customer_id,customer_name,work_order_id,work_orders(number),notes,created_at,customers(full_name),sale_items(product_id,quantity,unit_price,products(name,variant_label,active,archived_at)),payments(id,amount,due_date,paid_at)').is('cancelled_at', null).order('created_at', { ascending: false }).range(from, to)),
+      client.from('products').select('id,name,sale_price,quantity,variant_group_id,variant_label').eq('active', true).is('archived_at', null).order('name').order('variant_label'),
       client.from('customers').select('id,full_name').is('archived_at', null).order('full_name'),
     ]).then(([sales, productResult, customerResult]) => {
       if (!active) return;
@@ -206,7 +206,7 @@ export function SalesPage() {
       const customer = customers.find(item => item.id === customerId);
       const saleItems: SaleItem[] = normalizedItems.map(item => {
         const productInfo = products.find(productItem => productItem.id === item.product_id)!;
-        return { product_id: item.product_id, quantity: item.quantity, unit_price: item.unit_price, products: { name: productInfo.name } };
+        return { product_id: item.product_id, quantity: item.quantity, unit_price: item.unit_price, products: { name: productInfo.name, variant_label: productInfo.variant_label } };
       });
       setRows(prev => [{ ...created, total: Number(created.total), payment_method: payment === 'pay_later' ? null : payment, notes: notes.trim() || null, customer_id: customerId || null, customer_name: customerName.trim() || null, customers: customer || null, sale_items: saleItems, payments: total > 0 ? [...(received > 0 ? [{ amount: received, due_date: null, paid_at: new Date().toISOString() }] : []), ...(outstanding > 0 ? [{ amount: outstanding, due_date: dueDate || null, paid_at: null }] : [])] : [] } as Sale, ...prev]);
       setProducts(prev => prev.map(productInfo => {
@@ -262,7 +262,7 @@ export function SalesPage() {
         customer_id: customerId || null,
         customer_name: customerName.trim() || null,
         customers: customer,
-        sale_items: [{ ...(itemBeforeEdit as SaleItem), product_id: product.id, quantity: amount, unit_price: Number(updated.unit_price), products: { name: selectedProduct?.name || product.name } }],
+        sale_items: [{ ...(itemBeforeEdit as SaleItem), product_id: product.id, quantity: amount, unit_price: Number(updated.unit_price), products: { name: selectedProduct?.name || product.name, variant_label: selectedProduct?.variant_label || null } }],
         payments: [...(received > 0 ? [{ ...(linkedPayment || {}), amount: received, due_date: null, paid_at: linkedPayment?.paid_at || new Date().toISOString() }] : []), ...(payLater ? [{ amount: Number(updated.total) - received, due_date: updated.due_date, paid_at: null }] : [])],
       }));
       setProducts(prev => prev.map(item => {
@@ -297,7 +297,7 @@ export function SalesPage() {
     setRows(prev => [{
       ...created,
       customers: payLater ? null : customer || null,
-      sale_items: [{ product_id: product.id, quantity: amount, unit_price: product.sale_price, products: { name: product.name } }],
+      sale_items: [{ product_id: product.id, quantity: amount, unit_price: product.sale_price, products: { name: product.name, variant_label: product.variant_label || null } }],
       payments: [{ amount: Number(created.total), due_date: payLater ? dueDate || null : null, paid_at: payLater ? null : new Date().toISOString() }],
     } as Sale, ...prev]);
     setProducts(prev => prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity - amount } : item));
@@ -346,7 +346,7 @@ export function SalesPage() {
     {open && <form className="form-card" onSubmit={submit}>
       <h3>Nova venda</h3>
       <div className="form-grid">
-        <div className="field full"><label htmlFor="sale-product">Produto <span className="required">*</span></label><select id="sale-product" className="select" value={productId} onChange={event => { const selectedId = event.target.value; setProductId(selectedId); setUnitPrice(String(products.find(product => product.id === selectedId)?.sale_price ?? '')); }}><option value="">Selecione um produto</option>{products.map(product => <option key={product.id} value={product.id}>{product.name} · {money(product.sale_price)} · {product.quantity} disponíveis</option>)}</select></div>
+        <div className="field full"><label htmlFor="sale-product">Produto <span className="required">*</span></label><select id="sale-product" className="select" value={productId} onChange={event => { const selectedId = event.target.value; setProductId(selectedId); setUnitPrice(String(products.find(product => product.id === selectedId)?.sale_price ?? '')); }}><option value="">Selecione um produto</option>{products.map(product => <option key={product.id} value={product.id}>{product.name}{product.variant_label ? ` · ${product.variant_label}` : ''} · {money(product.sale_price)} · {product.quantity} disponíveis</option>)}</select></div>
         <div className="field"><label htmlFor="sale-quantity">Quantidade</label><input id="sale-quantity" className="input" type="number" min="1" value={quantity} onChange={event => setQuantity(event.target.value)} /></div>
         <div className="field"><label htmlFor="sale-unit-price">Preço unitário (R$)</label><input id="sale-unit-price" className="input" type="number" min="0" step="0.01" value={unitPrice} onChange={event => setUnitPrice(event.target.value)} disabled={!productId} required={Boolean(productId)} /></div>
         <div className="field"><span className="field-label" aria-hidden="true">&nbsp;</span><button type="button" className="btn" onClick={addCartItem} disabled={!productId || saving}>Adicionar produto</button></div>
@@ -392,7 +392,7 @@ export function SalesPage() {
     <Drawer open={Boolean(editing)} onClose={() => { if (!saving) setEditing(null); }} title={editing ? `Editar venda #${editing.number}` : 'Editar venda'} description="A alteração ajusta o estoque e o lançamento financeiro junto com a venda.">
       {editing && <form className="sale-edit-form" onSubmit={submit}>
         <div className="form-grid">
-          <div className="field full"><label htmlFor="edit-sale-product">Produto <span className="required">*</span></label><select id="edit-sale-product" className="select" value={productId} onChange={event => setProductId(event.target.value)} required><option value="">Selecione um produto</option>{(() => { const item = saleItem(editing); return item && !products.some(product => product.id === item.product_id) ? <option value={item.product_id}>{saleProduct(item)?.name || 'Produto atual'} · item desta venda</option> : null; })()}{products.map(product => <option key={product.id} value={product.id}>{product.name} · {money(product.sale_price)} · {product.quantity} disponíveis</option>)}</select></div>
+          <div className="field full"><label htmlFor="edit-sale-product">Produto <span className="required">*</span></label><select id="edit-sale-product" className="select" value={productId} onChange={event => setProductId(event.target.value)} required><option value="">Selecione um produto</option>{(() => { const item = saleItem(editing); return item && !products.some(product => product.id === item.product_id) ? <option value={item.product_id}>{saleProduct(item)?.name || 'Produto atual'}{saleProduct(item)?.variant_label ? ` · ${saleProduct(item)?.variant_label}` : ''} · item desta venda</option> : null; })()}{products.map(product => <option key={product.id} value={product.id}>{product.name}{product.variant_label ? ` · ${product.variant_label}` : ''} · {money(product.sale_price)} · {product.quantity} disponíveis</option>)}</select></div>
           <div className="field"><label htmlFor="edit-sale-payment">Forma de pagamento recebido</label><select id="edit-sale-payment" className="select" value={payment} onChange={event => setPayment(event.target.value)}>{Object.entries(methods).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></div>
           <div className="field"><label htmlFor="edit-sale-received">Valor já recebido</label><input id="edit-sale-received" className="input" type="number" min="0" step="0.01" value={receivedAmount} onChange={event => setReceivedAmount(event.target.value)} /></div>
           <div className="field"><label htmlFor="edit-sale-quantity">Quantidade <span className="required">*</span></label><input id="edit-sale-quantity" className="input" type="number" min="1" value={quantity} onChange={event => setQuantity(event.target.value)} required /></div>

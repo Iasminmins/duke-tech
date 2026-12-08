@@ -356,6 +356,13 @@ button.thumb:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .pd-price b{font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--gold);line-height:1.1}
 .pd-price span{font-size:13px;color:var(--on-primary-muted)}
 .pd-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.pd-variant-select{display:grid;gap:8px;margin:0 0 18px;color:var(--surface)}
+.pd-variant-select label{font-size:13px;font-weight:700}
+.pd-variant-select select{width:100%;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:#fff;color:var(--text);font:inherit}
+.pd-variant-select span{font-size:12px;color:var(--on-primary-muted)}
+.pd-variant-select[hidden],#pdAddVariant[hidden]{display:none}
+#pdAddVariant{width:100%;padding:12px;border:1px solid var(--gold);border-radius:10px;background:var(--gold);color:var(--primary);font-weight:700;cursor:pointer}
+#pdAddVariant:disabled{opacity:.5;cursor:not-allowed}
 .pd-note{font-size:12px;color:var(--on-primary-muted);margin-top:auto}
 @keyframes pdIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 @media (max-width:760px){
@@ -983,9 +990,11 @@ footer .wrap{position:relative}
       <p class="pd-specs" id="pdSpecs"></p>
       <h4 class="pd-sub">Ficha técnica</h4>
       <dl class="pd-spec" id="pdInfo"></dl>
+      <div class="pd-variant-select" id="pdVariantWrap" hidden><label for="pdVariant">Escolha a numeração</label><select id="pdVariant"><option value="">Selecione um número</option></select><span id="pdVariantHint" aria-live="polite">Escolha um tamanho disponível.</span></div>
       <div class="pd-price"><b id="pdPrice"></b><span id="pdPay"></span></div>
       <div class="pd-actions">
         <a class="btn btn-wa" id="pdWa" href="https://wa.me/5524999327549" target="_blank" rel="noopener">Consultar no WhatsApp</a>
+        <button class="cart-add" id="pdAddVariant" type="button" hidden disabled>Adicionar à sacola</button>
         <a class="btn btn-ghost-light" href="#sobre" id="pdVisit">Ver na loja</a>
       </div>
       <p class="pd-note" id="pdNote">Imagem ilustrativa do modelo. Cor, capacidade e condição confirmadas no atendimento.</p>
@@ -1569,7 +1578,8 @@ const cartKey='duke-tech-cart-v1';
 let cart=(()=>{try{return JSON.parse(localStorage.getItem(cartKey)||'[]').filter(x=>x&&typeof x.id==='string'&&Number.isInteger(x.qty)&&x.qty>0)}catch{return []}})();
 function updateShopURL(){const u=new URL(location.href);for(const [key,value,defaultValue] of [['q',state.q,''],['categoria',state.cat,DEFAULT_CATEGORY],['tipo',state.sub,'todos'],['condicao',state.cond,'todas'],['preco',state.preco,'todas']])value!==defaultValue?u.searchParams.set(key,value):u.searchParams.delete(key);history.replaceState({},'',u)}
 function updateCart(){localStorage.setItem(cartKey,JSON.stringify(cart));const n=cart.reduce((s,x)=>s+x.qty,0);document.getElementById('cartCount').textContent=n;document.getElementById('cartOpen').setAttribute('aria-label',`Abrir sacola, ${n} ${n===1?'item':'itens'}`);const items=document.getElementById('cartItems');items.innerHTML=cart.map(x=>`<div class="cart-row"><b>${esc(x.name)}</b><small>${x.qty} × ${esc(x.price==null?'Sob consulta':fmtPrice(x.price))}</small><button type="button" data-remove-cart="${esc(x.id)}" aria-label="Remover ${esc(x.name)}">Remover</button></div>`).join('');document.getElementById('cartEmpty').hidden=cart.length>0;document.getElementById('cartWhatsapp').disabled=!cart.length}
-function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p||!p.stockBacked)return;const item=cart.find(x=>x.id===String(p.id));if(item)item.qty++;else cart.push({id:String(p.id),name:p.name,price:p.price,qty:1});updateCart();document.getElementById('cartOpen').focus()}
+function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p||!p.stockBacked||p.variants?.length)return;const item=cart.find(x=>x.id===String(p.id));if(item)item.qty++;else cart.push({id:String(p.id),name:p.name,price:p.price,qty:1});updateCart();document.getElementById('cartOpen').focus()}
+function addVariantToCart(){const p=pdCurrentProduct,selector=document.getElementById('pdVariant'),variant=p?.variants?.find(item=>String(item.id)===selector.value&&item.available);if(!p||!variant)return;const id=String(variant.id),name=`${p.name} · ${variant.label}`;if(!cart.some(item=>item.id===id))cart.push({id,name,price:p.price,qty:1});updateCart();document.getElementById('cartOpen').focus()}
 
 const interestMsg = (p) => p.price == null
   ? `Olá! Quero saber preço e disponibilidade do ${p.name}.`
@@ -1589,7 +1599,7 @@ function cardHTML(p){
     <p class="price${p.price == null ? ' consulta' : ''}">${fmtPrice(p.price)}</p>
     <p class="pay">${p.price == null ? 'Preço e condição pelo WhatsApp' : 'Pix, cartão ou parcelado'}</p>
     <a class="btn btn-wa" href="${waLink(interestMsg(p))}" target="_blank" rel="noopener">${p.price == null ? 'Consultar no WhatsApp' : 'Chamar no WhatsApp'}</a>
-    ${p.stockBacked ? `<button class="cart-add" type="button" data-add-cart="${esc(p.id)}">Adicionar à sacola</button>` : ''}
+    ${p.stockBacked ? p.variants?.length ? `<button class="cart-add" type="button" data-open="${esc(p.id)}">Escolher numeração</button>` : `<button class="cart-add" type="button" data-add-cart="${esc(p.id)}">Adicionar à sacola</button>` : ''}
   </article>`;
 }
 function optHTML(type, list){
@@ -1691,7 +1701,27 @@ document.querySelector('.shop-shortcuts').addEventListener('click',e=>{const a=e
 document.getElementById('cartOpen').addEventListener('click',()=>document.getElementById('cartDialog').showModal());document.getElementById('cartClose').addEventListener('click',()=>document.getElementById('cartDialog').close());
 document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-remove-cart]');if(b){cart=cart.filter(x=>x.id!==b.dataset.removeCart);updateCart()}});
 document.getElementById('productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add-cart]');if(b){e.stopPropagation();addToCart(b.dataset.addCart)}});
-document.getElementById('cartWhatsapp').addEventListener('click',async()=>{if(!cart.length)return;const button=document.getElementById('cartWhatsapp');button.disabled=true;button.textContent='Conferindo disponibilidade…';try{const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_catalog_products_gallery`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${SUPABASE_ANON_KEY}`},body:'{}'});if(!response.ok)throw new Error();const rows=await response.json(),live=new Map(rows.map(r=>[String(r.id),r]));const removed=cart.filter(x=>!live.has(x.id));let changed=false;cart=cart.filter(x=>live.has(x.id)).map(x=>{const row=live.get(x.id),name=String(row.name||x.name),price=Number(row.sale_price||0);if(name!==x.name||price!==x.price)changed=true;return {...x,name,price}});updateCart();if(removed.length||changed){button.textContent=removed.length?'Revise os itens sem estoque':'Preço atualizado — confira a sacola';setTimeout(()=>button.textContent='Continuar pelo WhatsApp',2500);return}const message='Olá! Quero consultar estes produtos e confirmar preço e disponibilidade:\n'+cart.map(x=>`• ${x.qty}x ${x.name}`).join('\n')+'\n\nAinda estão disponíveis para retirada na loja?';location.href=waLink(message)}catch{button.textContent='Não foi possível atualizar o estoque';setTimeout(()=>button.textContent='Tentar novamente pelo WhatsApp',2200)}finally{setTimeout(()=>{if(document.getElementById('cartDialog').open){button.disabled=!cart.length;button.textContent='Continuar pelo WhatsApp'}},2600)}});
+document.getElementById('cartWhatsapp').addEventListener('click',async()=>{
+  if(!cart.length)return;
+  const button=document.getElementById('cartWhatsapp');button.disabled=true;button.textContent='Conferindo disponibilidade…';
+  try{
+    const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_catalog_products_with_variants`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${SUPABASE_ANON_KEY}`},body:'{}'});
+    if(!response.ok)throw new Error();
+    const rows=await response.json(),live=new Map();
+    rows.forEach(row=>{
+      const variants=Array.isArray(row.variants)?row.variants:[];
+      if(variants.length)variants.filter(variant=>variant.available).forEach(variant=>live.set(String(variant.id),{name:`${row.name} · ${variant.label}`,price:Number(row.sale_price||0)}));
+      else live.set(String(row.id),{name:String(row.name||''),price:Number(row.sale_price||0)});
+    });
+    const removed=cart.filter(item=>!live.has(item.id));let changed=false;
+    cart=cart.filter(item=>live.has(item.id)).map(item=>{const row=live.get(item.id);if(row.name!==item.name||row.price!==item.price)changed=true;return {...item,name:row.name,price:row.price}});
+    updateCart();
+    if(removed.length||changed){button.textContent=removed.length?'Um tamanho saiu de estoque. Confira a sacola.':'Preço atualizado — confira a sacola';setTimeout(()=>button.textContent='Continuar pelo WhatsApp',2800);return}
+    const message='Olá! Quero consultar estes produtos e confirmar preço e disponibilidade:\n'+cart.map(item=>`• ${item.qty}x ${item.name}`).join('\n')+'\n\nAinda estão disponíveis para retirada na loja?';
+    location.href=waLink(message);
+  }catch{button.textContent='Não foi possível atualizar o estoque';setTimeout(()=>button.textContent='Tentar novamente pelo WhatsApp',2200)}
+  finally{setTimeout(()=>{if(document.getElementById('cartDialog').open){button.disabled=!cart.length;button.textContent='Continuar pelo WhatsApp'}},2800)}
+});
 updateCart();
 
 // ---- Janela de detalhes do produto ----
@@ -1735,6 +1765,20 @@ function openProduct(id, opener, updateHistory = true){
   $('pdPrice').textContent = fmtPrice(p.price);
   $('pdPay').textContent = p.price == null ? (isAcc(p) || p.cat === 'perfumes' ? 'Preço e disponibilidade informados pelo WhatsApp.' : 'Preço, cores e condição informados pelo WhatsApp.') : 'Pix, cartão ou parcelado. Valor confirmado no WhatsApp.';
   const wa = $('pdWa');
+  const variantWrap = $('pdVariantWrap'), variantSelect = $('pdVariant'), addVariantButton = $('pdAddVariant');
+  if (p.variants?.length) {
+    variantWrap.hidden = false;
+    wa.hidden = true;
+    addVariantButton.hidden = false;
+    addVariantButton.disabled = true;
+    $('pdVariantHint').textContent = 'Escolha um tamanho disponível.';
+    variantSelect.innerHTML = '<option value="">Selecione um número</option>' + p.variants.map(variant => `<option value="${esc(variant.id)}" ${variant.available ? '' : 'disabled'}>${esc(variant.label)}${variant.available ? '' : ' · indisponível'}</option>`).join('');
+  } else {
+    variantWrap.hidden = true;
+    wa.hidden = false;
+    addVariantButton.hidden = true;
+    variantSelect.innerHTML = '<option value="">Selecione um número</option>';
+  }
   wa.href = waLink(interestMsg(p));
   wa.textContent = p.price == null ? 'Consultar no WhatsApp' : 'Quero esse';
   pdOpener = opener || document.activeElement;
@@ -1752,6 +1796,12 @@ pd.addEventListener('close', () => {
 });
 document.getElementById('pdClose').addEventListener('click', () => pd.close());
 pd.addEventListener('click', e => { if (e.target === pd) pd.close(); }); // clique fora da caixa fecha
+document.getElementById('pdVariant').addEventListener('change', event => {
+  const variant = pdCurrentProduct?.variants?.find(item => String(item.id) === event.target.value && item.available);
+  document.getElementById('pdAddVariant').disabled = !variant;
+  document.getElementById('pdVariantHint').textContent = variant ? `Tamanho ${variant.label} disponível.` : 'Escolha um tamanho disponível.';
+});
+document.getElementById('pdAddVariant').addEventListener('click', addVariantToCart);
 document.getElementById('pdPhotoPrev').addEventListener('click', () => renderProductPhotos(pdPhotoIndex - 1));
 document.getElementById('pdPhotoNext').addEventListener('click', () => renderProductPhotos(pdPhotoIndex + 1));
 document.getElementById('pdPhotoThumbs').addEventListener('click', e => {
@@ -2068,10 +2118,12 @@ async function saveLead(d){
       const assignment = categoryAssignment(category, row.name, legacy);
       const description = String(row.description || '').trim();
       const photos = Array.isArray(row.image_urls) ? row.image_urls.filter(url => typeof url === 'string' && url.trim()) : [];
+      const variants = Array.isArray(row.variants) ? row.variants.filter(variant => variant && typeof variant.id === 'string' && typeof variant.label === 'string').map(variant => ({ id: variant.id, label: variant.label, available: variant.available === true })) : [];
       const coverPhoto = row.image_url || photos[0] || null;
       return {
         id: row.id,
         stockBacked: true,
+        variants,
         cat: assignment.cat,
         sub: assignment.sub,
         subLabel: assignment.subLabel,
@@ -2082,7 +2134,7 @@ async function saveLead(d){
         color: row.color || '',
         capacity: row.capacity || '',
         compatibility: row.compatibility || row.model || '',
-        specs: [row.brand, row.color, row.capacity, row.category || legacy?.specs].filter(Boolean).join(' · ') || 'Produto Duke Tech',
+        specs: [row.brand, row.color, row.capacity, row.category || legacy?.specs, variants.length ? `${variants.filter(variant => variant.available).length} numeração(ões) disponível(is)` : ''].filter(Boolean).join(' · ') || 'Produto Duke Tech',
         cond: row.condition === 'used' || row.condition === 'refurbished' ? 'seminovo' : 'novo',
         price,
         tier: price <= 3000 ? 'baixa' : price <= 6000 ? 'media' : 'alta',
@@ -2103,13 +2155,13 @@ async function saveLead(d){
   try {
     const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const [response, bestSellersResponse] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_catalog_products_gallery`, { method: 'POST', signal: controller.signal, headers, body: '{}' }),
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_catalog_products_with_variants`, { method: 'POST', signal: controller.signal, headers, body: '{}' }),
       fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_best_selling_product_ids`, { method: 'POST', signal: controller.signal, headers, body: '{}' }),
     ]);
     if (!response.ok) throw new Error('Catálogo público indisponível.');
     const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error('Resposta inválida do catálogo.');
-    if(bestSellersResponse.ok){const ranked=await bestSellersResponse.json();if(Array.isArray(ranked)){bestSellerIds=ranked.map(row=>String(row.product_id));bestSellerRank=new Map(bestSellerIds.map((id,index)=>[id,index]));}}
+    if(bestSellersResponse.ok){const ranked=await bestSellersResponse.json();if(Array.isArray(ranked)){const variantFamily=new Map();rows.forEach(row=>(Array.isArray(row.variants)?row.variants:[]).forEach(variant=>variantFamily.set(String(variant.id),String(row.id))));bestSellerIds=[...new Set(ranked.map(row=>variantFamily.get(String(row.product_id))||String(row.product_id)))];bestSellerRank=new Map(bestSellerIds.map((id,index)=>[id,index]));}}
     if(useBestSellersByDefault&&state.cat===DEFAULT_CATEGORY&&!bestSellerIds.length)state.cat='todos';
     render(rows);
   } catch {
