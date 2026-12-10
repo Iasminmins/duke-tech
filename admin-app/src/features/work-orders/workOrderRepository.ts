@@ -5,7 +5,7 @@ import { statusLabels, type WorkOrderInput, type WorkOrderStatus } from './workO
 export type WorkOrderListItem = { id: string; number: number; status: WorkOrderStatus; priority: 'normal' | 'high' | 'urgent'; estimated_due_date: string | null; final_amount: number; created_at: string; customers: { full_name: string; phone?: string } | null; devices: { brand: string; model: string } | null };
 export type WorkOrderHistory = { id: string; status: WorkOrderStatus; note: string | null; created_at: string };
 export type WorkOrderPayment = { id: string; amount: number; paid_at: string | null; due_date: string | null; payment_method: string };
-export type WorkOrderDetail = { id: string; number: number; public_code: string; status: WorkOrderStatus; priority: 'normal' | 'high' | 'urgent'; service_requested: string; diagnosis: string | null; quote: number; final_amount: number; parts_cost: number; parts_charge: number; internal_notes: string | null; public_message: string | null; estimated_due_date: string | null; created_at: string; updated_at: string; customers: { full_name: string; phone: string | null; whatsapp: string | null } | null; devices: { brand: string; model: string; reported_problem: string; serial_number: string | null } | null; work_order_status_history: WorkOrderHistory[]; payments: WorkOrderPayment[] };
+export type WorkOrderDetail = { id: string; number: number; public_code: string; status: WorkOrderStatus; priority: 'normal' | 'high' | 'urgent'; service_requested: string; diagnosis: string | null; quote: number; discount: number; final_amount: number; parts_cost: number; parts_charge: number; internal_notes: string | null; public_message: string | null; estimated_due_date: string | null; created_at: string; updated_at: string; customers: { full_name: string; phone: string | null; whatsapp: string | null } | null; devices: { brand: string; model: string; reported_problem: string; serial_number: string | null } | null; work_order_status_history: WorkOrderHistory[]; payments: WorkOrderPayment[] };
 
 export function formatWorkOrderNumber(number: number) { return `#${number}`; }
 export function mapWorkOrderDetail(row: Partial<WorkOrderDetail>) { return { ...row, work_order_status_history: [...(row.work_order_status_history || [])].sort((a, b) => a.created_at.localeCompare(b.created_at)), payments: [...(row.payments || [])] } as WorkOrderDetail; }
@@ -20,13 +20,13 @@ export async function listWorkOrders(statuses?: WorkOrderStatus[]) {
 
 export async function getWorkOrderDetail(id: string) {
   if (!supabase) return { data: null, error: new Error('Supabase não configurado.') };
-  const { data, error } = await supabase.from('work_orders').select('id,number,public_code,status,priority,service_requested,diagnosis,quote,final_amount,parts_cost,parts_charge,internal_notes,public_message,estimated_due_date,created_at,updated_at,customers(full_name,phone,whatsapp),devices(brand,model,reported_problem,serial_number),payments(id,amount,paid_at,due_date,payment_method)').eq('id', id).is('archived_at', null).maybeSingle();
+  const { data, error } = await supabase.from('work_orders').select('id,number,public_code,status,priority,service_requested,diagnosis,quote,discount,final_amount,parts_cost,parts_charge,internal_notes,public_message,estimated_due_date,created_at,updated_at,customers(full_name,phone,whatsapp),devices(brand,model,reported_problem,serial_number),payments(id,amount,paid_at,due_date,payment_method)').eq('id', id).is('archived_at', null).maybeSingle();
   if (error || !data) return { data: null, error };
   const historyResult = await supabase.from('work_order_status_history').select('id,status,note,created_at').eq('work_order_id', id).order('created_at', { ascending: true });
   return { data: mapWorkOrderDetail({ ...(data as unknown as WorkOrderDetail), work_order_status_history: (historyResult.data || []) as WorkOrderHistory[] }), error: historyResult.error };
 }
 
-export async function recordWorkOrderSale(id: string, charged: number, received: number, paymentMethod: string, dueDate: string, partsCost: number, partsCharge: number) {
+export async function recordWorkOrderSale(id: string, charged: number, received: number, paymentMethod: string, dueDate: string, partsCost: number, partsCharge: number, discount: number, isFiado: boolean) {
   if (!supabase) return { error: new Error('Supabase não configurado.') };
   const { error } = await supabase.rpc('record_work_order_sale', {
     p_work_order_id: id,
@@ -36,6 +36,8 @@ export async function recordWorkOrderSale(id: string, charged: number, received:
     p_due_date: dueDate || null,
     p_parts_cost: partsCost,
     p_parts_charge: partsCharge,
+    p_discount: discount,
+    p_is_fiado: isFiado,
   });
   return { error };
 }
