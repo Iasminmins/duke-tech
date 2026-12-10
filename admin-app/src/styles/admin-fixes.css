@@ -138,11 +138,28 @@
 .sale-cart-summary>div:first-child{display:flex;justify-content:space-between;align-self:center;color:var(--muted)}
 .sale-cart-summary>label{display:grid;gap:6px;font-size:12px;font-weight:600}
 .sale-cart-summary .sale-cart-total{grid-column:1/-1;margin-top:0}
+.sale-discount-section{display:grid;gap:14px;margin-top:16px;min-width:0}
+.sale-discount-section>h4{margin:0;font-size:15px}
+.sale-discount-product{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,150px);align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);min-width:0}
+.sale-discount-product-name,.sale-discount-product-total{display:grid;gap:4px;min-width:0}
+.sale-discount-product-name strong{overflow-wrap:anywhere}
+.sale-discount-product-name span,.sale-discount-input,.sale-discount-product-total span{font-size:12px;color:var(--muted)}
+.sale-discount-input{display:grid;gap:6px;font-weight:600;color:var(--text)}
+.sale-discount-product-total{grid-column:1/-1;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.sale-discount-summary{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-top:4px}
+.sale-discount-summary>.field{display:grid;gap:6px;font-size:13px;font-weight:600}
+.sale-discount-totals{display:grid;gap:9px;margin:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft)}
+.sale-discount-totals>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.sale-discount-totals dt{color:var(--muted)}
+.sale-discount-totals dd{margin:0;font-weight:600;text-align:right}
+.sale-discount-totals .sale-discount-final{padding-top:10px;border-top:1px solid var(--line);font-size:15px}
+.sale-discount-totals .sale-discount-final dt,.sale-discount-totals .sale-discount-final dd{color:var(--text);font-weight:700}
+.sale-discount-overpaid{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--muted);font-size:13px;line-height:1.5}
 .sale-gift-note{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--muted);line-height:1.5}
 .sale-note-cell{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sale-row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media(max-width:720px){.sale-cart-row{grid-template-columns:minmax(0,1fr) auto}.sale-cart-price{grid-column:1}.sale-cart-row .btn{grid-column:2;grid-row:2;justify-self:end}}
-@media(max-width:520px){.sale-edit-form .form-grid{grid-template-columns:1fr}.sale-edit-form .field.full{grid-column:auto}.sale-cart-summary{grid-template-columns:1fr}.sale-cart-summary .sale-cart-total{grid-column:auto}}
+@media(max-width:520px){.sale-edit-form .form-grid{grid-template-columns:1fr}.sale-edit-form .field.full{grid-column:auto}.sale-cart-summary{grid-template-columns:1fr}.sale-cart-summary .sale-cart-total{grid-column:auto}.sale-discount-product{grid-template-columns:minmax(0,1fr) minmax(108px,130px);gap:10px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.drawer-panel{animation:none}}
 @media(max-width:480px){.drawer-panel{width:100%}}
 
