@@ -10,13 +10,13 @@ import { DonutChart } from '../../components/ui/charts/DonutChart';
 import { PAYMENT_METHOD_COLORS } from '../../lib/chartColors';
 import { localDayKey } from '../../lib/dateUtils';
 import { fetchAllPages } from '../../lib/fetchAllPages';
+import { receivedByMethod, salePayments, saleReceived, type SalePayment } from './saleReceipts';
 import '../../styles/sale-payment-date.css';
 
 type Product = { id: string; name: string; sale_price: number; quantity: number; variant_group_id?: string | null; variant_label?: string | null };
 type Customer = { id: string; full_name: string };
 type SaleProduct = { name: string; variant_label?: string | null; active?: boolean; archived_at?: string | null };
 type SaleItem = { product_id: string; quantity: number; unit_price: number; discount?: number; products?: SaleProduct | SaleProduct[] | null };
-type SalePayment = { id?: string; amount: number; due_date: string | null; paid_at: string | null };
 type SaleDraftItem = { product_id: string; quantity: string; unit_price: string; discount: string };
 type Sale = { id: string; number: number; total: number; discount?: number; payment_method: string | null; customer_id?: string | null; customer_name?: string | null; work_order_id?: string | null; work_orders?: { number: number } | { number: number }[] | null; notes?: string | null; created_at: string; customers?: any; sale_items?: SaleItem[] | SaleItem | null; payments?: SalePayment[] | SalePayment | null };
 const methods = { pix: 'Pix', cash: 'Dinheiro', debit: 'Débito', credit: 'Crédito', installments: 'Parcelado', other: 'Outro' };
@@ -24,8 +24,6 @@ const money = (value: number) => Number(value || 0).toLocaleString('pt-BR', { st
 const dayLabel = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 const saleItem = (row: Sale) => Array.isArray(row.sale_items) ? row.sale_items[0] : row.sale_items || null;
 const salePayment = (row: Sale) => Array.isArray(row.payments) ? row.payments[0] : row.payments || null;
-const salePayments = (row: Sale) => Array.isArray(row.payments) ? row.payments : row.payments ? [row.payments] : [];
-const saleReceived = (row: Sale) => (Array.isArray(row.payments) ? row.payments : row.payments ? [row.payments] : []).filter(payment => Boolean(payment.paid_at)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
 const saleIsPaid = (row: Sale) => Number(row.total) === 0 || saleReceived(row) >= Number(row.total);
 const saleProduct = (item: SaleItem | null) => item ? Array.isArray(item.products) ? item.products[0] || null : item.products || null : null;
 
@@ -38,7 +36,7 @@ export function SalesPage() {
     let active = true;
     const client = supabase;
     Promise.all([
-      fetchAllPages<Sale>((from, to) => client.from('sales').select('id,number,total,discount,payment_method,customer_id,customer_name,work_order_id,work_orders(number),notes,created_at,customers(full_name),sale_items(product_id,quantity,unit_price,discount,products(name,variant_label,active,archived_at)),payments(id,amount,due_date,paid_at)').is('cancelled_at', null).order('created_at', { ascending: false }).range(from, to)),
+      fetchAllPages<Sale>((from, to) => client.from('sales').select('id,number,total,discount,payment_method,customer_id,customer_name,work_order_id,work_orders(number),notes,created_at,customers(full_name),sale_items(product_id,quantity,unit_price,discount,products(name,variant_label,active,archived_at)),payments(id,amount,due_date,paid_at,payment_method)').is('cancelled_at', null).order('created_at', { ascending: false }).range(from, to)),
       client.from('products').select('id,name,sale_price,quantity,variant_group_id,variant_label').eq('active', true).is('archived_at', null).order('name').order('variant_label'),
       client.from('customers').select('id,full_name').is('archived_at', null).order('full_name'),
     ]).then(([sales, productResult, customerResult]) => {
@@ -130,7 +128,7 @@ export function SalesPage() {
     }
     setRows(previous => previous.map(row => row.id !== paymentDatesSale.id ? row : {
       ...row,
-      payments: updatedPayments,
+      payments: updatedPayments.map(payment => ({ ...salePayments(row).find(previousPayment => previousPayment.id === payment.id), ...payment })),
     }));
     setPaymentDatesSale(null);
     setSavingPaymentDates(false);
@@ -146,7 +144,7 @@ export function SalesPage() {
     setSavingReceipt(true); setReceivingError('');
     const { error: receiveError } = await supabase.rpc('receive_sale_payment', { p_sale_id: receivingSale.id, p_amount: amount, p_payment_method: receivingMethod });
     if (receiveError) { setReceivingError(receiveError.message || 'Não foi possível registrar o recebimento.'); setSavingReceipt(false); return; }
-    const { data, error: reloadError } = await supabase.from('payments').select('id,amount,due_date,paid_at').eq('sale_id', receivingSale.id);
+    const { data, error: reloadError } = await supabase.from('payments').select('id,amount,due_date,paid_at,payment_method').eq('sale_id', receivingSale.id);
     if (reloadError) { setReceivingError('Recebimento registrado, mas não foi possível atualizar a tela. Atualize a página.'); setSavingReceipt(false); return; }
     setRows(previous => previous.map(row => row.id === receivingSale.id ? { ...row, payments: data as SalePayment[] } : row));
     setReceivingSale(null); setSavingReceipt(false); toast.success(`Recebimento de ${money(amount)} registrado.`);
@@ -283,11 +281,7 @@ export function SalesPage() {
   const draftProductDiscount = cartItems.reduce((sum, item) => sum + Number(item.quantity) * Math.max(0, Number(item.discount) || 0), 0);
   const draftDiscount = Math.min(Math.max(0, Number(discount) || 0), Math.max(0, draftSubtotal - draftProductDiscount - 0.01));
   const draftTotal = Math.round((draftSubtotal - draftProductDiscount - draftDiscount) * 100) / 100;
-  const byMethod = useMemo(() => {
-    const map = new Map<string, number>();
-    receivedSales.forEach(row => { if (!row.payment_method) return; const key = row.payment_method; map.set(key, (map.get(key) || 0) + saleReceived(row)); });
-    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
-  }, [receivedSales]);
+  const byMethod = useMemo(() => receivedByMethod(rows), [rows]);
   const maxMethod = Math.max(1, ...byMethod.map(([, value]) => value));
   const dailyRevenue = useMemo(() => {
     const map = new Map<string, number>();
