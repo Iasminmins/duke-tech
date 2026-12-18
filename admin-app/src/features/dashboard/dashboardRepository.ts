@@ -9,15 +9,15 @@ type DashboardPaymentRow = { id: string; amount: number; paid_at: string | null 
 export type DashboardData = { orders: DashboardOrder[]; openOrders: DashboardOrder[]; receipts: DashboardReceipt[]; outstandingSales: DashboardReceivable[]; lowStock: { id: string; name: string; quantity: number; minimum_stock: number }[] };
 const emptyData: DashboardData = { orders: [], openOrders: [], receipts: [], outstandingSales: [], lowStock: [] };
 
-export async function loadDashboardData(startDate: string): Promise<{ data: DashboardData; error: Error | null }> {
+export async function loadDashboardData(startDate: string, endExclusive: string): Promise<{ data: DashboardData; error: Error | null }> {
   if (!supabase) return { data: emptyData, error: new Error('Supabase não configurado.') };
   const client = supabase;
-  const endDate = new Date().toISOString();
+  const endDate = new Date(Math.min(Date.parse(endExclusive), Date.now())).toISOString();
 
   const [recentOrders, openOrders, receipts, receivables, products] = await Promise.all([
-    client.from('work_orders').select('id,number,status,final_amount,created_at,estimated_due_date,customers(full_name),devices(brand,model)').is('archived_at', null).gte('created_at', startDate).order('created_at', { ascending: false }).limit(5),
+    client.from('work_orders').select('id,number,status,final_amount,created_at,estimated_due_date,customers(full_name),devices(brand,model)').is('archived_at', null).gte('created_at', startDate).lt('created_at', endDate).order('created_at', { ascending: false }).limit(5),
     fetchAllPages<DashboardOrder>((from, to) => client.from('work_orders').select('id,number,status,final_amount,created_at,estimated_due_date,customers(full_name),devices(brand,model)').is('archived_at', null).not('status', 'in', '("delivered","cancelled")').range(from, to)),
-    fetchAllPages<DashboardPaymentRow>((from, to) => client.from('payments').select('id,amount,paid_at,sales!inner(cancelled_at)').not('sale_id', 'is', null).not('paid_at', 'is', null).gte('paid_at', startDate).lte('paid_at', endDate).is('sales.cancelled_at', null).order('paid_at', { ascending: true }).range(from, to)),
+    fetchAllPages<DashboardPaymentRow>((from, to) => client.from('payments').select('id,amount,paid_at,sales!inner(cancelled_at)').not('sale_id', 'is', null).not('paid_at', 'is', null).gte('paid_at', startDate).lt('paid_at', endDate).is('sales.cancelled_at', null).order('paid_at', { ascending: true }).range(from, to)),
     fetchAllPages<{ id: string; number: number; total: number; created_at: string; customer_name: string | null; customers: { full_name: string } | { full_name: string }[] | null; payments: { amount: number; paid_at: string | null }[] | null }>((from, to) => client.from('sales').select('id,number,total,created_at,customer_name,customers(full_name),payments(amount,paid_at)').is('cancelled_at', null).order('created_at', { ascending: false }).range(from, to)),
     fetchAllPages<{ id: string; name: string; quantity: number; minimum_stock: number }>((from, to) => client.from('products').select('id,name,quantity,minimum_stock').eq('active', true).is('archived_at', null).order('quantity', { ascending: true }).range(from, to)),
   ]);

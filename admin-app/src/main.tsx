@@ -7,6 +7,7 @@ import './styles/admin-enhancements.css';
 import './styles/admin-fixes.css';
 import './styles/design-system.css';
 import './styles/premium.css';
+import './styles/dashboard-period.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>,

@@ -1,0 +1,47 @@
+.dashboard-period-filter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.dashboard-period-select,
+.dashboard-period-form,
+.dashboard-period-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-period-select > span,
+.dashboard-period-form label,
+.dashboard-period-range {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dashboard-period-form {
+  flex-wrap: wrap;
+}
+
+.dashboard-period-form input {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.dashboard-period-error {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .dashboard-period-filter { justify-content: flex-start; width: 100%; }
+  .dashboard-period-form { width: 100%; }
+  .dashboard-period-form label { flex-wrap: wrap; }
+}
